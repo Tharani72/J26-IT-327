@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../services/supabase';
 
 interface Props {
@@ -6,146 +6,150 @@ interface Props {
 }
 
 export default function GloveTestBenchPage({ onBack }: Props) {
-  const [servoSliders, setServoSliders] = useState({ thumb: 0, index: 0, middle: 0, ring: 0, little: 0 });
-  
-  // Database Test States
-  const [isTestingDb, setIsTestingDb] = useState(false);
+  const [angles, setAngles] = useState({ thumb: 0, index: 0, middle: 0, ring: 0, little: 0 });
+  const [isGloveConnected, setIsGloveConnected] = useState(false);
   const [dbStatus, setDbStatus] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState<boolean | null>(null);
+  const [isTestingDb, setIsTestingDb] = useState(false);
+  const wsRef = useRef<WebSocket | null>(null);
 
-  // 🚀 SUPABASE DATABASE TEST FUNCTION
+  // 1. WebSocket Init
+  useEffect(() => {
+    try {
+      const ws = new WebSocket('ws://localhost:81');
+      wsRef.current = ws;
+      ws.onopen = () => setIsGloveConnected(true);
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.angles) setIsGloveConnected(true);
+        } catch (e) {}
+      };
+      ws.onerror = () => setIsGloveConnected(false);
+      ws.onclose = () => setIsGloveConnected(false);
+    } catch (err) {
+      setIsGloveConnected(false);
+    }
+
+    return () => {
+      if (wsRef.current) wsRef.current.close();
+    };
+  }, []);
+
+  // 2. Real Hardware Actuation on Slider Change
+  const handleServoChange = (digit: 'thumb' | 'index' | 'middle' | 'ring' | 'little', val: number) => {
+    setAngles(prev => ({ ...prev, [digit]: val }));
+    
+    // Send Realtime PWM Packet to ESP32
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({
+        action: "SET_SERVO",
+        finger: digit,
+        angle: val
+      }));
+    }
+  };
+
+  // 3. Real Supabase Database Health Test
   const handleTestDatabase = async () => {
     setIsTestingDb(true);
-    setDbStatus("Supabase වෙත දත්ත යවමින් පවතී (Connecting...)...");
-    setIsSuccess(null);
+    setDbStatus("සම්බන්ධතාවය පරීක්ෂා වෙමින් පවතී...");
 
     try {
-      // 'glove_status' හෝ 'events' table එකට test දත්තයක් යැවීම
-      const testPayload = {
-        student_id: 'test_student_01',
-        sign_id: 'sign-A',
-        accuracy: 95,
-        assistance_duration_ms: 640,
-        resistance_detected: false,
-        created_at: new Date().toISOString()
-      };
+      const startTime = Date.now();
+      const { data, count, error } = await supabase
+        .from('sign_reference_angles')
+        .select('*', { count: 'exact', head: true });
 
-      const { data, error } = await supabase
-        .from('glove_status')
-        .insert([testPayload])
-        .select();
+      const latency = Date.now() - startTime;
 
       if (error) {
-        // Table එක තවම හදලා නැතිනම් එන error එක
-        console.error("Supabase Error:", error);
-        setDbStatus(`❌ Error: ${error.message} (Code: ${error.code})`);
-        setIsSuccess(false);
+        setDbStatus(`❌ Database Error: ${error.message}`);
       } else {
-        console.log("Supabase Success Response:", data);
-        setDbStatus("✅ සාර්ථකයි! දත්ත Supabase Cloud Database එකට ලියවුණි!");
-        setIsSuccess(true);
+        setDbStatus(`✅ සාර්ථකයි! Supabase Cloud සම්බන්ධතාවය සක්‍රියයි. (Latency: ${latency}ms, Saved Records: ${count || 0})`);
       }
     } catch (err: any) {
-      console.error("Network Error:", err);
-      setDbStatus(`❌ Connection Error: ${err.message || 'Network failed'}`);
-      setIsSuccess(false);
+      setDbStatus(`❌ Connection Failed: ${err.message}`);
     } finally {
       setIsTestingDb(false);
     }
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', padding: '32px 48px', fontFamily: 'Arial, sans-serif' }}>
+    <div style={{ maxWidth: '1400px', width: '92%', margin: '24px auto', padding: '0 12px', fontFamily: 'Arial, sans-serif' }}>
       
-      {/* Top Action Bar */}
-      <div style={{ maxWidth: '1440px', margin: '0 auto 24px auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button 
-          onClick={onBack}
-          style={{ background: '#e2e8f0', color: '#1e293b', border: 'none', padding: '10px 20px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }}
-        >
-          ⬅ හෝඩිය වෙත ආපසු (Back to Learning)
+      {/* Top Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <button onClick={onBack} style={{ background: '#fff', border: '1.5px solid #cbd5e1', padding: '10px 20px', borderRadius: '16px', color: '#1e3a8a', fontWeight: 'bold', cursor: 'pointer' }}>
+          ← හෝඩිය වෙත ආපසු (Back)
         </button>
+
         <button 
-          onClick={() => alert("🚨 Emergency Cutoff Activated! All 5 servos disengaged in 42ms.")}
-          style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '10px 22px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer' }}
+          onClick={() => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify({ action: "EMERGENCY_KILL" }));
+            }
+            alert("🚨 Emergency Kill-Switch Activated! All servos disengaged.");
+          }}
+          style={{ background: 'linear-gradient(135deg, #ef4444, #dc2626)', border: 'none', padding: '10px 22px', borderRadius: '16px', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
         >
           🚨 Emergency Kill-Switch (හදිසි නැවතුම)
         </button>
       </div>
 
-      <div style={{ maxWidth: '1440px', margin: '0 auto', background: '#ffffff', borderRadius: '24px', padding: '36px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px rgba(0,0,0,0.02)' }}>
-        <h2 style={{ margin: '0 0 8px 0', fontSize: '26px', color: '#0f172a' }}>🛠️ Component 02: Hardware Test Bench & Diagnostics</h2>
-        <p style={{ margin: '0 0 32px 0', fontSize: '14px', color: '#64748b' }}>
-          PCA9685 Micro-Servo Pulse Calibration, Live 50Hz Flex ADC Sampling & Cloud Database Telemetry
+      {/* Main Container */}
+      <div style={{ background: 'rgba(255, 255, 255, 0.7)', backdropFilter: 'blur(16px)', borderRadius: '28px', padding: '36px', border: '2px solid rgba(255, 255, 255, 0.85)' }}>
+        <h2 style={{ fontSize: '26px', color: '#0f172a', fontWeight: '900', margin: '0 0 4px 0' }}>
+          🛠️ Component 02: Hardware Test Bench & Diagnostics
+        </h2>
+        <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 24px 0' }}>
+          Status: <b style={{ color: isGloveConnected ? '#16a34a' : '#dc2626' }}>{isGloveConnected ? '● ESP32 Hardware Live (Port 81)' : '○ Hardware Offline'}</b>
         </p>
 
-        {/* 1. CLOUD DATABASE CONNECTION TEST CARD (අලුතෙන් දැමූ කොටස) */}
-        <div style={{ background: '#f1f5f9', padding: '24px', borderRadius: '18px', marginBottom: '32px', border: '1px solid #cbd5e1' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+        {/* Database Box */}
+        <div style={{ background: 'rgba(255, 255, 255, 0.7)', border: '1.5px solid #e2e8f0', borderRadius: '20px', padding: '20px 24px', marginBottom: '28px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '18px', color: '#0f172a' }}>☁️ Supabase Cloud Database සජීවී පරීක්ෂාව</h3>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-                Glove එකේ Telemetry දත්ත Group Leader ගේ Supabase Cloud එකට යනවාදැයි පරීක්ෂා කරන්න.
-              </p>
+              <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#1e293b' }}>☁️ Supabase Cloud Database සජීවී පරීක්ෂාව</h4>
+              <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>Glove Reference සහ Progress Tables පරික්ෂා කරන්න.</p>
             </div>
             <button 
-              onClick={handleTestDatabase}
               disabled={isTestingDb}
-              style={{ 
-                background: isTestingDb ? '#94a3b8' : '#2563eb', 
-                color: '#fff', border: 'none', padding: '12px 24px', 
-                borderRadius: '10px', fontWeight: 'bold', cursor: isTestingDb ? 'not-allowed' : 'pointer' 
-              }}
+              onClick={handleTestDatabase}
+              style={{ background: '#2563eb', color: '#fff', border: 'none', padding: '12px 22px', borderRadius: '14px', fontWeight: 'bold', cursor: isTestingDb ? 'not-allowed' : 'pointer' }}
             >
-              {isTestingDb ? '⏳ පරීක්ෂා වෙමින් පවතී...' : '▶ Test Database Connection'}
+              {isTestingDb ? '⏳ Testing...' : '▶ Test Database Connection'}
             </button>
           </div>
-
-          {/* Test Status Message */}
           {dbStatus && (
-            <div style={{ 
-              marginTop: '16px', padding: '12px 16px', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold',
-              background: isSuccess === true ? '#dcfce7' : isSuccess === false ? '#fee2e2' : '#e0f2fe',
-              color: isSuccess === true ? '#15803d' : isSuccess === false ? '#b91c1c' : '#0369a1',
-              border: `1px solid ${isSuccess === true ? '#86efac' : isSuccess === false ? '#fca5a5' : '#7dd3fc'}`
-            }}>
+            <div style={{ marginTop: '14px', padding: '10px 14px', background: '#f8fafc', borderRadius: '10px', fontSize: '13px', fontWeight: 'bold' }}>
               {dbStatus}
             </div>
           )}
         </div>
 
-        {/* 2. 5 Servo Motor Sliders */}
-        <h3 style={{ fontSize: '18px', color: '#1e293b', marginBottom: '16px' }}>2. සර්වෝ මෝටර් 5 පාලනය (Individual Servo Angle Actuation):</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px', marginBottom: '32px' }}>
-          {(['thumb', 'index', 'middle', 'ring', 'little'] as const).map(finger => (
-            <div key={finger} style={{ background: '#f8fafc', padding: '20px', borderRadius: '16px', border: '1px solid #e2e8f0' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontWeight: 'bold', textTransform: 'capitalize', color: '#1e293b' }}>{finger} Digit</span>
-                <span style={{ color: '#2563eb', fontWeight: 'bold', fontSize: '16px' }}>{servoSliders[finger]}°</span>
+        {/* 5 Servo Sliders */}
+        <h3 style={{ fontSize: '18px', color: '#1e293b', fontWeight: '800', marginBottom: '16px' }}>
+          2. සර්වෝ මෝටර් 5 පාලනය (Individual Servo Angle Actuation):
+        </h3>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+          {(['thumb', 'index', 'middle', 'ring', 'little'] as const).map(digit => (
+            <div key={digit} style={{ background: 'rgba(255, 255, 255, 0.7)', border: '1.5px solid rgba(255, 255, 255, 0.9)', borderRadius: '20px', padding: '18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <b style={{ color: '#0f172a', textTransform: 'capitalize' }}>{digit} Digit</b>
+                <span style={{ color: '#2563eb', fontWeight: 'bold' }}>{angles[digit]}°</span>
               </div>
               <input 
-                type="range" min="0" max="85" value={servoSliders[finger]}
-                onChange={(e) => setServoSliders({ ...servoSliders, [finger]: Number(e.target.value) })}
-                style={{ width: '100%', cursor: 'pointer', height: '6px' }}
+                type="range" min="0" max="85" value={angles[digit]}
+                onChange={(e) => handleServoChange(digit, Number(e.target.value))}
+                style={{ width: '100%', cursor: 'pointer' }}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', marginTop: '8px' }}>
-                <span>0° (Full Extension)</span>
-                <span>Safe Max: 85°</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748b', marginTop: '6px' }}>
+                <span>0° (Open)</span>
+                <span>Max: 85° (Fist)</span>
               </div>
             </div>
           ))}
-        </div>
-
-        {/* Safety Indicators */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-          <div style={{ background: '#ecfdf5', padding: '16px', borderRadius: '14px', border: '1px solid #10b981' }}>
-            <b style={{ color: '#065f46' }}>✓ Stall-Current Circuit:</b>
-            <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#047857' }}>Current load within safe limits (&lt; 0.8 N·m). Stall cutoff: 42ms.</p>
-          </div>
-          <div style={{ background: '#eff6ff', padding: '16px', borderRadius: '14px', border: '1px solid #3b82f6' }}>
-            <b style={{ color: '#1e40af' }}>✓ Mechanical Range Limits:</b>
-            <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#1d4ed8' }}>Physical 3D stops prevent hyperextension beyond 0° ≤ θ ≤ 85°.</p>
-          </div>
         </div>
       </div>
     </div>

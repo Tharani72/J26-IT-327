@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { submitGloveAttemptToBackend, fetchReferenceAnglesFromBackend } from '../../services/smartGloveApi';
 import { supabase } from '../../services/supabase';
 
 export interface SignLetter {
@@ -30,7 +31,7 @@ export const GlovePracticeSession: React.FC<Props> = ({ letter, onClose }) => {
 
   // 2. Dynamic Target Angles from Database (Teacher Ground-Truth)
   const [targetAngles, setTargetAngles] = useState({ thumb: 20, index: 80, middle: 85, ring: 85, little: 85 });
-  const [targetRanges, setTargetRanges] = useState<any>(null);
+  const [, setTargetRanges] = useState<any>(null);
   const [isLoadingTarget, setIsLoadingTarget] = useState(true);
 
   // 3. Dynamic Realtime Accuracy State
@@ -64,35 +65,32 @@ export const GlovePracticeSession: React.FC<Props> = ({ letter, onClose }) => {
   }, []);
 
   // 📥 Fetch Teacher's Ground-Truth Angles from Supabase
+  // 📥 ගුරු Target Angles -> Node.js Backend API එක හරහා ලබාගැනීම
   useEffect(() => {
     const fetchTargetFromDb = async () => {
       setIsLoadingTarget(true);
       try {
-        const { data, error } = await supabase
-          .from('sign_reference_angles')
-          .select('*')
-          .eq('sign_id', letter.id);
+        const res = await fetchReferenceAnglesFromBackend(letter.id);
 
-        if (!error && data && data.length > 0) {
-          // ගුරුවරයා සේව් කරපු සාම්පල වල සාමාන්‍යය ගණනය කිරීම
-          const avgThumb = Math.round(data.reduce((a, b) => a + Number(b.thumb), 0) / data.length);
-          const avgIndex = Math.round(data.reduce((a, b) => a + Number(b.index_finger), 0) / data.length);
-          const avgMiddle = Math.round(data.reduce((a, b) => a + Number(b.middle), 0) / data.length);
-          const avgRing = Math.round(data.reduce((a, b) => a + Number(b.ring), 0) / data.length);
-          const avgLittle = Math.round(data.reduce((a, b) => a + Number(b.little), 0) / data.length);
+        if (res.success && res.data && res.data.length > 0) {
+          const data = res.data;
+          const avgThumb = Math.round(data.reduce((a: any, b: any) => a + Number(b.thumb), 0) / data.length);
+          const avgIndex = Math.round(data.reduce((a: any, b: any) => a + Number(b.index_finger), 0) / data.length);
+          const avgMiddle = Math.round(data.reduce((a: any, b: any) => a + Number(b.middle), 0) / data.length);
+          const avgRing = Math.round(data.reduce((a: any, b: any) => a + Number(b.ring), 0) / data.length);
+          const avgLittle = Math.round(data.reduce((a: any, b: any) => a + Number(b.little), 0) / data.length);
 
-          const calculatedTargets = { thumb: avgThumb, index: avgIndex, middle: avgMiddle, ring: avgRing, little: avgLittle };
-          setTargetAngles(calculatedTargets);
+          setTargetAngles({ thumb: avgThumb, index: avgIndex, middle: avgMiddle, ring: avgRing, little: avgLittle });
           setTargetRanges({
-            thumb: [Math.min(...data.map(d => d.thumb)), Math.max(...data.map(d => d.thumb))],
-            index: [Math.min(...data.map(d => d.index_finger)), Math.max(...data.map(d => d.index_finger))],
-            middle: [Math.min(...data.map(d => d.middle)), Math.max(...data.map(d => d.middle))],
-            ring: [Math.min(...data.map(d => d.ring)), Math.max(...data.map(d => d.ring))],
-            little: [Math.min(...data.map(d => d.little)), Math.max(...data.map(d => d.little))],
+            thumb: [Math.min(...data.map((d: any) => d.thumb)), Math.max(...data.map((d: any) => d.thumb))],
+            index: [Math.min(...data.map((d: any) => d.index_finger)), Math.max(...data.map((d: any) => d.index_finger))],
+            middle: [Math.min(...data.map((d: any) => d.middle)), Math.max(...data.map((d: any) => d.middle))],
+            ring: [Math.min(...data.map((d: any) => d.ring)), Math.max(...data.map((d: any) => d.ring))],
+            little: [Math.min(...data.map((d: any) => d.little)), Math.max(...data.map((d: any) => d.little))],
           });
         }
       } catch (err) {
-        console.error("Error loading targets from Supabase:", err);
+        console.error("Backend target fetch error:", err);
       } finally {
         setIsLoadingTarget(false);
       }
@@ -146,60 +144,38 @@ export const GlovePracticeSession: React.FC<Props> = ({ letter, onClose }) => {
       const durationSecs = Math.max(5, Math.round((Date.now() - sessionStartTime) / 1000));
       setRecordedDuration(durationSecs);
 
-      // Database එකට සැබෑ දත්ත සේව් කිරීම
+      // 🟢 Node.js Backend API එක හරහා දත්ත ආරක්ෂිතව Save කිරීම
       handleAutoSaveToProfile(durationSecs, liveAccuracy);
     }, 2000);
   };
 
-  // 💾 Auto-Save Attempt & Progress to Supabase
+  // 🟢 💾 Auto-Save Attempt & Progress via Node.js Backend API
   const handleAutoSaveToProfile = async (durationSecs: number, finalAccuracy: number) => {
     setIsSaving(true);
-    const earnedStars = finalAccuracy >= 85 ? 3 : finalAccuracy >= 60 ? 2 : finalAccuracy >= 40 ? 1 : 0;
-    const progressPercent = Math.min(100, Math.round(finalAccuracy));
+    const muscleState = finalAccuracy >= 75 ? 'Relaxed & Compliant' : 'Mild Resistance';
+
+    const payload = {
+      studentId: 'kavisa-01',
+      letterId: letter.id,
+      letterChar: letter.letter,
+      accuracy: finalAccuracy,
+      sessionDurationSecs: durationSecs,
+      assistanceDurationMs: 1200,
+      muscleState: muscleState,
+      angles: liveAngles // Live finger angles
+    };
 
     try {
-      // 1. Session Log එකට සේව් කිරීම
-      await supabase.from('practice_session_logs').insert({
-        student_id: 'kavisa-01',
-        letter_id: letter.id,
-        letter_char: letter.letter,
-        accuracy: finalAccuracy,
-        session_duration_seconds: durationSecs,
-        assistance_time_ms: 1200,
-        muscle_state: finalAccuracy >= 75 ? 'Relaxed & Compliant' : 'Mild Resistance',
-      });
-
-      // 2. Student Progress එක Upsert කිරීම
-      await supabase.from('student_sign_progress').upsert({
-        student_id: 'kavisa-01',
-        letter_id: letter.id,
-        letter_char: letter.letter,
-        progress: progressPercent,
-        stars: earnedStars,
-        accuracy: finalAccuracy,
-        time_spent_seconds: durationSecs,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'student_id, letter_id' });
-
-      // 3. Student Profile කාලය Update කිරීම
-      const { data: profile } = await supabase
-        .from('student_profiles')
-        .select('*')
-        .eq('student_id', 'kavisa-01')
-        .single();
-
-      if (profile) {
-        await supabase
-          .from('student_profiles')
-          .update({
-            total_practice_seconds: (profile.total_practice_seconds || 0) + durationSecs,
-            total_stars: (profile.total_stars || 0) + earnedStars,
-            last_active: new Date().toISOString()
-          })
-          .eq('student_id', 'kavisa-01');
+      // 🚀 Node.js Backend API (http://localhost:5000/api/smart-glove/attempt) එකට යැවීම
+      const result = await submitGloveAttemptToBackend(payload);
+      
+      if (result.success) {
+        console.log("✅ Data successfully verified by Node.js Backend & saved to Supabase!", result);
+      } else {
+        console.error("Backend returned error:", result.error);
       }
     } catch (err) {
-      console.error("Error auto-saving progress:", err);
+      console.error("Error auto-saving progress via Backend:", err);
     } finally {
       setIsSaving(false);
     }
@@ -312,7 +288,7 @@ export const GlovePracticeSession: React.FC<Props> = ({ letter, onClose }) => {
               📊 සංඥා පුහුණු ඇගයීම් වාර්තාව (Real-Time Biomechanical Analytics)
             </h3>
             <span style={{ fontSize: '13px', color: '#059669', fontWeight: 'bold' }}>
-              {isSaving ? '⏳ Database වෙත සේව් වෙමින් පවතී...' : '✓ සැබෑ දත්ත Database එකට සේව් විය'}
+              {isSaving ? '⏳ Backend හරහා Database වෙත සේව් වෙමින් පවතී...' : '✓ Node.js Backend මගින් සත්‍යාපනය කර සේව් විය'}
             </span>
           </div>
 

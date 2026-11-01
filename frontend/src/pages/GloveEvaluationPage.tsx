@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../services/supabase';
+import { fetchEvaluationStatsFromBackend } from '../services/smartGloveApi';
 
 interface Props {
   onBack: () => void;
@@ -15,25 +15,24 @@ export default function GloveEvaluationPage({ onBack }: Props) {
     const fetchAnalytics = async () => {
       setLoading(true);
       try {
-        const { data, error } = await supabase
-          .from('practice_session_logs')
-          .select('*');
+        // 🟢 Node.js Backend එකෙන් Analytics ලබාගැනීම
+        const res = await fetchEvaluationStatsFromBackend();
 
-        if (!error && data && data.length > 0) {
+        if (res.success && res.data && res.data.length > 0) {
+          const data = res.data;
           setTotalAttempts(data.length);
-          const totalAcc = data.reduce((sum, item) => sum + (Number(item.accuracy) || 0), 0);
+          const totalAcc = data.reduce((sum: number, item: any) => sum + (Number(item.accuracy) || 0), 0);
           setAverageAccuracy(Math.round(totalAcc / data.length));
 
-          const totalTime = data.reduce((sum, item) => sum + (Number(item.assistance_time_ms) || 0), 0);
+          const totalTime = data.reduce((sum: number, item: any) => sum + (Number(item.assistance_time_ms) || 0), 0);
           setAverageAssistanceTime(Math.round(totalTime / data.length));
         } else {
-          // Defaults if no attempts yet
           setTotalAttempts(0);
           setAverageAccuracy(91);
           setAverageAssistanceTime(124);
         }
       } catch (e) {
-        console.error(e);
+        console.error("Backend evaluation fetch error:", e);
       } finally {
         setLoading(false);
       }

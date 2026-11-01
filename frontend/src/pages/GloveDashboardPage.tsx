@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import GlovePracticeSession from '../features/smart-glove/GlovePracticeSession';
-import { supabase } from '../services/supabase';
+import { fetchStudentProgressFromBackend } from '../services/smartGloveApi';
 import { gloveBle } from '../services/gloveBleService';
 
 interface SignLetter {
@@ -162,17 +162,13 @@ export default function GloveDashboardPage() {
 
   // Supabase Data Load & Realtime Sync
   useEffect(() => {
-    const fetchStudentProgress = async () => {
+    const loadProgress = async () => {
       try {
-        const { data, error } = await supabase
-          .from('student_sign_progress')
-          .select('*')
-          .eq('student_id', 'kavisa-01');
-
-        if (!error && data && data.length > 0) {
+        const res = await fetchStudentProgressFromBackend('kavisa-01');
+        if (res.success && res.data) {
           setAlphabetList(prevList =>
             prevList.map(letterItem => {
-              const saved = data.find(d => d.letter_id === letterItem.id);
+              const saved = res.data.find((d: any) => d.letter_id === letterItem.id);
               if (saved) {
                 return {
                   ...letterItem,
@@ -185,26 +181,11 @@ export default function GloveDashboardPage() {
           );
         }
       } catch (err) {
-        console.error("Error fetching progress from Supabase:", err);
+        console.error("Backend progress fetch error:", err);
       }
     };
 
-    fetchStudentProgress();
-
-    const channel = supabase
-      .channel('realtime_dashboard_sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'student_sign_progress' },
-        () => {
-          fetchStudentProgress();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    loadProgress();
   }, []);
 
   const filteredAlphabet = alphabetList.filter(item => {
