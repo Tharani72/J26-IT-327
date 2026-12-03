@@ -28,21 +28,72 @@
   background: #ffffff;
 }
 
+.student-dashboard-banner {
+  position: relative;
+  display: flex;
+  min-height: 180px;
+  box-sizing: border-box;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d7efff;
+  isolation: isolate;
+}
+
+.student-dashboard-banner::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(240, 248, 255, 0.98) 0%, rgba(240, 248, 255, 0.92) 43%, rgba(240, 248, 255, 0.44) 64%, rgba(240, 248, 255, 0) 78%);
+  content: "";
+  pointer-events: none;
+}
+
 .student-dashboard-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   display: block;
   width: 100%;
-  max-width: 100%;
-  height: auto;
-  border-radius: 20px;
-  object-fit: contain;
-  object-position: center;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 30%;
+}
+
+.student-dashboard-banner-copy {
+  position: relative;
+  z-index: 2;
+  width: min(60%, 560px);
+  min-width: 0;
+  padding: 22px 28px;
+}
+
+.student-dashboard-banner-copy h1,
+.student-dashboard-banner-copy p {
+  margin: 0;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-banner-copy h1 {
+  color: #173c87;
+  font-size: clamp(20px, 2.2vw, 29px);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.student-dashboard-banner-level {
+  margin-top: 5px !important;
+  color: #203d72;
+  font-size: clamp(14px, 1.45vw, 18px);
+  font-weight: 800;
+  line-height: 1.55;
 }
 
 @media (min-width: 1200px) {
-  .student-dashboard-image {
-    height: clamp(160px, calc(16.9vw - 55px), 180px);
-    object-fit: cover;
-    object-position: right 30%;
+  .student-dashboard-banner {
+    min-height: 180px;
   }
 }
 
@@ -155,84 +206,165 @@
 .learning-progress-card {
   box-sizing: border-box;
   width: calc(50% - 8px);
-  height: 266px;
+  height: auto;
   margin-top: 16px;
-  padding: 8px 12px 6px;
-  overflow: hidden;
+  padding: 16px;
+  overflow: visible;
+  border: 1px solid #e8eff8;
   border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 5px 18px rgba(22, 48, 82, 0.1);
+  background: linear-gradient(160deg, #ffffff 0%, #fbfdff 100%);
+  box-shadow: 0 6px 20px rgba(22, 48, 82, 0.09);
 }
 
 .learning-progress-header {
   display: flex;
-  min-height: 23px;
+  min-width: 0;
   flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.learning-progress-heading-row {
+  display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 15px 12px;
+  gap: 12px;
 }
 
 .learning-progress-heading {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
 }
 
 .learning-progress-heading-icon {
-  display: block;
-  flex: 0 0 21px;
+  display: inline-flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #eaf3ff, #f1edff);
+  color: #4356cb;
+}
+
+.learning-progress-heading-icon svg {
   width: 21px;
   height: 21px;
-  stroke: #202da1;
+  stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.learning-progress-heading-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .learning-progress-heading h2 {
   margin: 0;
   color: #102f67;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-heading-copy > span {
+  color: #7a8798;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.learning-progress-indicator {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #e3eaff;
+  border-radius: 12px;
+  background: #f7f8ff;
+  color: #64708d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.learning-progress-indicator strong {
+  color: #5549c7;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .learning-progress-legend {
   display: flex;
+  min-width: 0;
   flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px 14px;
+  justify-content: flex-start;
+  gap: 7px 14px;
 }
 
 .learning-progress-legend-item {
   display: inline-flex;
+  min-width: 0;
   align-items: center;
-  gap: 5px;
-  color: #465367;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #43536b;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
-  font-size: 11px;
-  line-height: 1.3;
-  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-legend-item--accuracy {
+  border-color: #d4f4e5;
+  background: #f0fbf5;
+}
+
+.learning-progress-legend-item--attention {
+  border-color: #d9e8ff;
+  background: #f1f7ff;
+}
+
+.learning-progress-legend-item--completion {
+  border-color: #e7ddff;
+  background: #f7f3ff;
 }
 
 .learning-progress-legend-swatch {
   display: inline-block;
-  flex: 0 0 8px;
-  width: 8px;
-  height: 8px;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 3px rgba(52, 120, 255, 0.08);
   border-radius: 50%;
 }
 
 .learning-progress-plot {
   position: relative;
   width: 100%;
-  height: 170px;
-  margin-top: 4px;
+  height: 166px;
+  margin-top: 8px;
 }
 
 .learning-progress-y-axis {
@@ -244,9 +376,9 @@
   width: 36px;
   flex-direction: column;
   justify-content: space-between;
-  color: #6b7787;
-  font-family: Arial, sans-serif;
-  font-size: 11px;
+  color: #718096;
+  font-family: Arial, "Noto Sans Sinhala", sans-serif;
+  font-size: 10px;
   line-height: 1;
   text-align: right;
 }
@@ -266,43 +398,104 @@
   overflow: visible;
 }
 
-.learning-progress-markers {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.learning-progress-series-line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: learning-progress-draw 1s ease-out forwards;
 }
 
-.learning-progress-marker {
+.learning-progress-series-area {
+  opacity: 0;
+  animation: learning-progress-area-in 700ms ease-out 180ms forwards;
+}
+
+.learning-progress-series-point {
+  cursor: pointer;
+  animation: learning-progress-point-in 420ms ease-out both;
+  transition: r 140ms ease, stroke-width 140ms ease, filter 140ms ease;
+}
+
+.learning-progress-series-point:hover,
+.learning-progress-series-point:focus-visible {
+  r: 6;
+  stroke-width: 4;
+  filter: drop-shadow(0 1px 3px rgba(16, 47, 103, 0.25));
+}
+
+.learning-progress-series-point:focus-visible {
+  outline: none;
+}
+
+.learning-progress-endpoint rect {
+  filter: drop-shadow(0 1px 2px rgba(16, 47, 103, 0.12));
+}
+
+.learning-progress-endpoint text {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.learning-progress-tooltip {
   position: absolute;
-  box-sizing: border-box;
-  width: 11px;
-  height: 11px;
-  border: 2.5px solid;
-  border-radius: 50%;
+  z-index: 3;
+  display: flex;
+  min-width: 118px;
+  max-width: 190px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid;
+  border-radius: 10px;
   background: #ffffff;
-  transform: translate(-50%, -50%);
+  box-shadow: 0 5px 16px rgba(28, 48, 86, 0.16);
+  color: #53647b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 9px;
+  line-height: 1.45;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+}
+
+.learning-progress-tooltip strong {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
 }
 
 .learning-progress-grid-line {
-  stroke: #e7edf4;
+  stroke: #e6edf7;
   stroke-width: 1;
+  stroke-dasharray: 4 5;
   vector-effect: non-scaling-stroke;
 }
 
 .learning-progress-x-axis {
   position: absolute;
-  right: 4px;
+  right: calc(16% + 4px);
   bottom: 0;
   left: 42px;
   display: grid;
   height: 18px;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: end;
-  color: #6b7787;
+  color: #718096;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   font-size: 11px;
   line-height: 1.2;
   text-align: center;
+}
+
+@keyframes learning-progress-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes learning-progress-point-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes learning-progress-area-in {
+  to { opacity: 1; }
 }
 
 @media (max-width: 1200px) {
@@ -316,16 +509,17 @@
     width: calc(50% - 8px);
   }
 
-  .learning-progress-header {
-    gap: 8px 12px;
-  }
-
   .learning-progress-heading h2 {
     font-size: 15px;
   }
 
+  .learning-progress-indicator {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
   .learning-progress-legend {
-    gap: 4px 8px;
+    gap: 6px 12px;
   }
 
   .learning-progress-legend-item,
@@ -337,13 +531,17 @@
 @media (max-width: 720px) {
   .learning-progress-card {
     height: auto;
-    min-height: 310px;
-    padding: 12px 12px 8px;
+    min-height: 0;
+    padding: 14px;
   }
 
   .learning-progress-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .learning-progress-heading-row {
+    width: 100%;
   }
 
   .learning-progress-legend {
@@ -362,6 +560,7 @@
 
   .learning-progress-x-axis {
     left: 36px;
+    right: calc(16% + 4px);
     font-size: 9px;
   }
 
@@ -377,7 +576,7 @@
   display: grid;
   width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: start;
   gap: 16px;
   margin-top: 16px;
 }
@@ -390,7 +589,7 @@
 .eye-gaze-analytics {
   box-sizing: border-box;
   min-width: 0;
-  padding: 16px;
+  padding: 16px 16px 8px;
   overflow: hidden;
   border: 1px solid #edf3f9;
   border-radius: 16px;
@@ -486,9 +685,8 @@
 .eye-gaze-overview {
   display: flex;
   min-width: 0;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
 }
 
 .eye-gaze-ring {
@@ -546,27 +744,22 @@
   line-height: 1.2;
 }
 
-.eye-gaze-status {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: #e8faf2;
-  color: #11875f;
-  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
+.eye-gaze-banner {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  line-height: 0;
 }
 
-.eye-gaze-status svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
+.eye-gaze-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .eye-gaze-metrics {
@@ -658,7 +851,7 @@
   .eye-gaze-analytics {
     width: 100%;
     max-width: calc(100vw - 48px);
-    padding: 14px;
+    padding: 14px 14px 8px;
   }
 
   .eye-gaze-content {
@@ -1146,45 +1339,102 @@
 
 .learning-progress-prediction {
   display: flex;
-  min-height: 34px;
+  min-width: 0;
+  min-height: 60px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 2px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: #f3f8ff;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dcecff;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #f1f8ff, #f7faff);
+}
+
+.learning-progress-prediction-icon {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: #e2efff;
+  color: #3478ff;
+}
+
+.learning-progress-prediction-icon img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
 }
 
 .learning-progress-prediction-copy {
   display: flex;
   min-width: 0;
+  flex: 1 1 auto;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+}
+
+.learning-progress-prediction-title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
 .learning-progress-prediction-copy strong {
   color: #102f67;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
-  font-size: 11px;
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-.learning-progress-prediction-copy span {
-  overflow: hidden;
-  color: #64748b;
+.learning-progress-prediction-model {
+  color: #526a8c;
   font-family: Arial, sans-serif;
   font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.learning-progress-prediction-result {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.learning-progress-prediction-result svg {
+  width: 20px;
+  height: 20px;
+  stroke: #3478ff;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .learning-progress-prediction-value {
   flex: 0 0 auto;
-  color: #102f67;
+  transform: translateY(2px);
+  padding: 8px 11px;
+  border-radius: 999px;
+  background: #3478ff;
+  box-shadow: 0 3px 9px rgba(52, 120, 255, 0.2);
+  color: #ffffff;
   font-family: Arial, sans-serif;
   font-size: 18px;
   font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.learning-progress-prediction-value-text {
+  position: relative;
+  top: 2px;
 }
 
 .student-dashboard-api-state {
@@ -1195,6 +1445,108 @@
   color: #102f67;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   text-align: center;
+}
+
+.student-dashboard-navigation-loading {
+  position: fixed;
+  z-index: 1500;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(248, 251, 255, 0.58);
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+}
+
+.student-dashboard-loading-track {
+  position: relative;
+  width: min(320px, 84vw);
+  height: 116px;
+  overflow: hidden;
+}
+
+.student-dashboard-loading-robot {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  width: 84px;
+  height: 94px;
+  animation: student-dashboard-robot-walk 2.8s ease-in-out infinite alternate;
+}
+
+.student-dashboard-loading-robot img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  animation: student-dashboard-robot-bounce 380ms ease-in-out infinite alternate;
+}
+
+.student-dashboard-loading-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 18px;
+  width: 48px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(58, 76, 125, 0.2);
+  filter: blur(2px);
+  animation: student-dashboard-shadow-pulse 380ms ease-in-out infinite alternate;
+}
+
+.student-dashboard-loading-foot {
+  position: absolute;
+  z-index: 2;
+  bottom: 7px;
+  width: 14px;
+  height: 7px;
+  border-radius: 8px;
+  background: #5379d8;
+}
+
+.student-dashboard-loading-foot--left {
+  left: 24px;
+  animation: student-dashboard-foot-left 380ms ease-in-out infinite alternate;
+}
+
+.student-dashboard-loading-foot--right {
+  left: 47px;
+  animation: student-dashboard-foot-right 380ms ease-in-out infinite alternate;
+}
+
+@keyframes student-dashboard-robot-walk {
+  from { left: 0; }
+  to { left: calc(100% - 84px); }
+}
+
+@keyframes student-dashboard-robot-bounce {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-5px) rotate(2deg); }
+}
+
+@keyframes student-dashboard-foot-left {
+  from { transform: translateY(0) rotate(14deg); }
+  to { transform: translateY(-4px) rotate(-14deg); }
+}
+
+@keyframes student-dashboard-foot-right {
+  from { transform: translateY(-4px) rotate(-14deg); }
+  to { transform: translateY(0) rotate(14deg); }
+}
+
+@keyframes student-dashboard-shadow-pulse {
+  from { transform: scaleX(0.82); opacity: 0.65; }
+  to { transform: scaleX(1.08); opacity: 0.38; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-dashboard-navigation-loading * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 .student-dashboard-api-state button {
@@ -1208,8 +1560,2048 @@
   cursor: pointer;
 }
 
+.student-dashboard-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.student-dashboard-content > * {
+  min-width: 0;
+}
+
+.daily-learning-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.42fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding: 15px 18px;
+  border: 1px solid #d6f1e4;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #edfff6, #f5fbff);
+  scroll-margin-top: 84px;
+}
+
+.daily-learning-goal-copy {
+  min-width: 0;
+}
+
+.daily-learning-goal-kicker {
+  color: #16835d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.daily-learning-goal h2 {
+  margin: 2px 0 0;
+  color: #174b3a;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.daily-learning-goal-copy p {
+  margin: 3px 0 0;
+  color: #4e6d63;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.daily-learning-goal-progress {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.daily-learning-goal-count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #2b5b4b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+}
+
+.daily-learning-goal-count strong {
+  color: #16835d;
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+}
+
+.daily-learning-goal-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #d7eee3;
+}
+
+.daily-learning-goal-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #24bd83, #62d7a4);
+  transition: width 240ms ease;
+}
+
+.student-summary-card {
+  height: 100%;
+  min-height: 156px;
+  border: 1px solid #e8eff5;
+  box-shadow: 0 5px 16px rgba(22, 48, 82, 0.06);
+}
+
+.student-summary-card-main {
+  align-items: flex-start;
+}
+
+.student-summary-card-title {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.student-summary-card-subtitle {
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.student-summary-card-value {
+  line-height: 1.25;
+}
+
+.student-summary-card-description {
+  display: block;
+  margin-top: 4px;
+  color: #5e6b7b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.student-summary-card-progress {
+  margin-left: 58px;
+}
+
+.learning-progress-card {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 15px;
+}
+
+.learning-progress-header {
+  align-items: flex-start;
+}
+
+.learning-progress-heading h2 {
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-legend {
+  justify-content: flex-start;
+}
+
+.learning-progress-legend-item {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-plot {
+  height: 166px;
+  margin-top: 8px;
+}
+
+.learning-progress-x-axis {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-empty {
+  display: grid;
+  min-height: 166px;
+  place-items: center;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f7f9fc;
+  color: #66758a;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.learning-progress-prediction {
+  align-items: center;
+}
+
+.learning-progress-prediction-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.learning-progress-prediction-copy strong {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.learning-progress-prediction-value {
+  padding-top: 1px;
+}
+
+.eye-gaze-analytics {
+  overflow: visible;
+}
+
+.eye-gaze-heading-copy {
+  align-items: flex-start;
+}
+
+.eye-gaze-heading-copy h2 {
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.eye-gaze-heading-copy > span {
+  line-height: 1.5;
+}
+
+.eye-gaze-details-button {
+  min-height: 38px;
+  padding: 7px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.eye-gaze-explanation {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.eye-gaze-explanation {
+  padding: 9px 11px;
+  border-left: 3px solid #8a79dc;
+  border-radius: 0 9px 9px 0;
+  background: #f6f3ff;
+}
+
+.eye-gaze-metric-label {
+  height: auto;
+  overflow: visible;
+  font-size: 10px;
+  line-height: 1.5;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.eye-gaze-metric-value {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.recent-learning-section,
+.recommended-lesson-section {
+  height: 100%;
+}
+
+.recent-lesson-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.recent-lesson-card:hover {
+  transform: translateY(-2px);
+  border-color: #b7d3ff;
+  box-shadow: 0 5px 14px rgba(52, 120, 255, 0.12);
+}
+
+.recent-lesson-card:focus-visible,
+.recent-learning-all-button:focus-visible,
+.eye-gaze-details-button:focus-visible,
+.recommended-lesson-button:focus-visible,
+.student-dashboard-dialog button:focus-visible {
+  outline: 3px solid #244fa8;
+  outline-offset: 3px;
+}
+
+.recent-lesson-copy h3 {
+  min-height: 0;
+  line-height: 1.55;
+}
+
+.recent-lesson-attempts {
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-source-note {
+  margin: 7px 0 0;
+  color: #776522;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.recommended-lesson-copy h3,
+.recommended-lesson-copy p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.recommended-lesson-button {
+  min-height: 44px;
+  line-height: 1.5;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.recommended-lesson-button:hover {
+  transform: translateY(-1px);
+  background: #245fd7;
+  box-shadow: 0 6px 15px rgba(52, 120, 255, 0.28);
+}
+
+.student-dashboard-dialog-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(18, 30, 60, 0.48);
+}
+
+.student-dashboard-dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  padding: 26px;
+  border: 1px solid #e6ecff;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 24px 70px rgba(17, 34, 79, 0.25);
+  color: #21375e;
+  text-align: center;
+}
+
+.student-dashboard-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f4fb;
+  color: #294679;
+  cursor: pointer;
+  font: 700 24px/1 Arial, sans-serif;
+}
+
+.student-dashboard-dialog-art {
+  display: grid;
+  width: 150px;
+  height: 104px;
+  margin: 4px auto 12px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f1edff;
+}
+
+.student-dashboard-dialog-art .lesson-illustration-svg {
+  max-height: 104px;
+}
+
+.student-dashboard-dialog-kicker {
+  display: block;
+  color: #5673b5;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.student-dashboard-dialog h2 {
+  margin: 4px 36px 0;
+  color: #17345f;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-dialog-description {
+  margin: 8px 0 0;
+  color: #5c6e86;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-dialog-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.student-dashboard-dialog-stats span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 6px;
+  border-radius: 11px;
+  background: #f4f7fc;
+  color: #5c6e86;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-dialog-stats strong {
+  color: #234b98;
+  font: 800 14px/1.3 Arial, sans-serif;
+}
+
+.practice-instructions {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: #f2f8ff;
+  color: #435c83;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.practice-instructions p {
+  margin: 3px 0;
+}
+
+.practice-instructions .practice-hardware-note {
+  margin-top: 9px;
+  color: #6a7284;
+  font-size: 10px;
+}
+
+.practice-completion-message {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 13px;
+  animation: practice-reward-pop 320ms ease-out both;
+  background: #e8faf2;
+  color: #17684d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  line-height: 1.6;
+}
+
+.practice-completion-message strong {
+  font-size: 15px;
+}
+
+.practice-completion-message span {
+  font-size: 11px;
+}
+
+.student-dashboard-dialog-action {
+  margin-top: 16px;
+}
+
+.student-dashboard-settings-dialog {
+  padding-top: 42px;
+}
+
+.student-dashboard-api-state > div {
+  max-width: 480px;
+  padding: 28px;
+  border: 1px solid #e7edfa;
+  border-radius: 18px;
+  background: #f9fbff;
+  box-shadow: 0 8px 24px rgba(22, 48, 82, 0.08);
+  line-height: 1.7;
+}
+
+.student-dashboard-api-state button {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.student-dashboard-button {
+  min-height: 50px;
+  height: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard-button-label {
+  text-align: left;
+}
+
+.student-dashboard-content,
+.student-dashboard-sidebar,
+.student-summary-card,
+.learning-progress-card,
+.eye-gaze-analytics,
+.recent-learning-section,
+.recommended-lesson-section {
+  scroll-margin-top: 82px;
+}
+
+@keyframes practice-reward-pop {
+  0% { opacity: 0; transform: scale(0.96); }
+  70% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 @media (max-width: 720px) {
+  .daily-learning-goal {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
   .learning-progress-card {
-    min-height: 310px;
+    min-height: 0;
+    padding: 13px;
+  }
+
+  .learning-progress-plot {
+    height: 150px;
+  }
+
+  .eye-gaze-analytics {
+    width: 100%;
+    max-width: none;
+    padding: 14px 14px 8px;
+  }
+
+  .eye-gaze-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recent-lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .student-dashboard-banner {
+    min-height: 220px;
+  }
+
+  .student-dashboard-banner-copy {
+    width: 74%;
+    padding: 18px 20px;
+  }
+
+  .student-dashboard-banner-copy h1 {
+    font-size: 22px;
+  }
+
+  .student-dashboard-banner-level {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .student-dashboard-content {
+    padding: 16px 12px 28px;
+  }
+
+  .student-dashboard-banner {
+    min-height: 300px;
+    align-items: flex-start;
+  }
+
+  .student-dashboard-banner::before {
+    background: linear-gradient(180deg, rgba(240, 248, 255, 0.99) 0%, rgba(240, 248, 255, 0.96) 44%, rgba(240, 248, 255, 0.62) 62%, rgba(240, 248, 255, 0.04) 100%);
+  }
+
+  .student-dashboard-image {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 100%;
+    height: 178px;
+    object-fit: cover;
+    object-position: right 30%;
+  }
+
+  .student-dashboard-banner-copy {
+    width: 100%;
+    padding: 17px 17px 150px;
+  }
+
+  .student-dashboard-banner-copy h1 {
+    font-size: 20px;
+  }
+
+  .student-dashboard-banner-level {
+    margin-top: 4px !important;
+    font-size: 13px;
+  }
+
+  .student-dashboard-summary-grid {
+    gap: 10px;
+  }
+
+  .student-summary-card {
+    min-height: 140px;
+    padding: 12px;
+  }
+
+  .student-summary-card-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .student-summary-card-progress {
+    margin-left: 52px;
+  }
+
+  .learning-progress-heading h2,
+  .eye-gaze-heading-copy h2 {
+    font-size: 14px;
+  }
+
+  .learning-progress-heading-row {
+    align-items: flex-start;
+    gap: 7px;
+  }
+
+  .learning-progress-heading {
+    gap: 8px;
+  }
+
+  .learning-progress-heading-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .learning-progress-heading h2 {
+    font-size: 13px;
+  }
+
+  .learning-progress-heading-copy > span {
+    font-size: 9px;
+  }
+
+  .learning-progress-indicator {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    padding: 5px 7px;
+    font-size: 8px;
+  }
+
+  .learning-progress-indicator strong {
+    font-size: 12px;
+  }
+
+  .learning-progress-legend {
+    gap: 5px 9px;
+  }
+
+  .learning-progress-legend-item {
+    font-size: 9px;
+  }
+
+  .learning-progress-x-axis {
+    font-size: 8px;
+  }
+
+  .learning-progress-prediction {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .learning-progress-prediction-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .learning-progress-prediction-value {
+    padding: 7px 10px;
+    font-size: 16px;
+  }
+
+  .eye-gaze-header {
+    align-items: flex-start;
+  }
+
+  .eye-gaze-title-group {
+    flex: 1 1 180px;
+  }
+
+  .eye-gaze-details-button {
+    flex: 0 1 auto;
+    font-size: 10px;
+  }
+
+  .eye-gaze-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eye-gaze-metric-card {
+    min-height: 56px;
+  }
+
+  .student-dashboard-dialog {
+    padding: 22px 16px;
+  }
+
+  .student-dashboard-dialog h2 {
+    margin-inline: 25px;
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-learning-goal-track > span,
+  .recent-lesson-card,
+  .recommended-lesson-button,
+  .learning-progress-series-line,
+  .learning-progress-series-area,
+  .learning-progress-series-point {
+    transition: none;
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .practice-completion-message {
+    animation: none;
+  }
+}
+
+.my-lessons-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px;
+  border-radius: 20px;
+}
+
+.student-dashboard-content.my-lessons-content {
+  min-height: calc(100vh - 66px);
+  background-color: #f3f8ff;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)),
+    url("./Images/Background.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.my-lessons-page-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.my-lessons-heading-icon {
+  display: block;
+  flex: 0 0 100px;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.my-lessons-heading-copy {
+  min-width: 0;
+}
+
+.my-lessons-page-heading h1 {
+  margin: 0;
+  color: #102f67;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(22px, 2.2vw, 29px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.my-lessons-page-heading p {
+  margin: 4px 0 0;
+  color: #657794;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.my-lesson-feature {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(22px, 4vw, 46px);
+  align-items: stretch;
+  margin-top: 12px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 26px;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 255, 0.95) 57%, rgba(255, 249, 232, 0.96));
+  box-shadow: 0 16px 38px rgba(49, 79, 128, 0.12);
+}
+
+.my-lesson-feature-art {
+  position: relative;
+  display: flex;
+  min-height: 370px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.92) 0 29%, transparent 29.5%),
+    linear-gradient(145deg, #dff3ff, #ebe8ff 58%, #fff0cf);
+}
+
+.my-lesson-feature-character {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  display: grid;
+  width: 146px;
+  height: 146px;
+  place-items: center;
+  transform: translateX(-50%);
+  border: 5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff8cc, #ffe49a);
+  box-shadow: 0 12px 28px rgba(119, 98, 56, 0.14);
+  color: #264a87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 92px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.my-lesson-feature-hand {
+  position: absolute;
+  right: 12%;
+  bottom: 23px;
+  left: 12%;
+  display: flex;
+  height: 154px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.my-lesson-feature-hand .lesson-illustration-svg {
+  width: min(100%, 220px);
+  max-height: 150px;
+}
+
+.my-lesson-feature-spark {
+  position: absolute;
+  z-index: 1;
+  color: #f0ad57;
+  font-size: 26px;
+}
+
+.my-lesson-feature-spark--one {
+  top: 39px;
+  left: 13%;
+}
+
+.my-lesson-feature-spark--two {
+  top: 102px;
+  right: 12%;
+  color: #8d83e8;
+}
+
+.my-lesson-feature-art-label {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #526787;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.my-lesson-feature-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5px 0;
+}
+
+.my-lesson-feature-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-lesson-feature-labels .my-lesson-status {
+  padding: 6px 11px;
+  font-size: 11px;
+}
+
+.my-lesson-feature-kicker {
+  margin: 18px 0 3px;
+  color: #5278bd;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.my-lesson-feature-content h2 {
+  margin: 0;
+  color: #173b73;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(20px, 2.3vw, 29px);
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.my-lesson-feature-explanation {
+  margin: 9px 0 0;
+  color: #5e6f87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.my-lesson-demo-metric {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+  padding: 10px 13px;
+  border: 1px solid #e1e9fa;
+  border-radius: 13px;
+  background: rgba(239, 245, 255, 0.82);
+  color: #556b91;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.my-lesson-demo-metric strong {
+  flex: 0 0 auto;
+  color: #3478ff;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+}
+
+.my-lesson-feature-steps {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.my-lesson-feature-steps h3 {
+  margin: 0 0 7px;
+  color: #264a87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.my-lesson-feature-steps ol {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 22px;
+  color: #586b85;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.my-lesson-demo-note {
+  margin: 12px 0 0;
+  color: #718099;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.my-lesson-start-button.my-lesson-open-button {
+  width: auto;
+  min-width: min(100%, 245px);
+  margin-top: 16px;
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+.my-lesson-drawer-character {
+  font-size: 48px !important;
+  line-height: 1.2;
+}
+
+.my-lesson-learning-state {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf6ff;
+  color: #315077;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.my-lesson-learning-state strong {
+  color: #214780;
+  font-size: 12px;
+}
+
+.my-lesson-glove-button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 9px;
+  padding: 10px 14px;
+  border: 1px solid #d5deeb;
+  border-radius: 12px;
+  background: #eef2f7;
+  color: #77869b;
+  cursor: not-allowed;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.my-lessons-intro {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid #dfeeff;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #eff7ff, #f8f6ff);
+}
+
+.my-lessons-intro-icon {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #dcecff;
+  color: #3478ff;
+}
+
+.my-lessons-intro-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.my-lessons-intro-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.my-lessons-intro-copy h2 {
+  margin: 0;
+  color: #153a78;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.my-lessons-intro-copy p {
+  margin: 2px 0 0;
+  color: #60728e;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.my-lessons-demo-tag {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #e7f2ff;
+  color: #3269c4;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.my-lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.my-lesson-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 102px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #e6edf6;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 5px 16px rgba(32, 63, 107, 0.08);
+}
+
+.my-lesson-artwork {
+  display: flex;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.my-lesson-card-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+.my-lesson-status {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff3da;
+  color: #805500;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.my-lesson-card-copy h2 {
+  margin: 7px 0 3px;
+  color: #17345f;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-lesson-card-copy p {
+  margin: 0;
+  color: #65748b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.my-lesson-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: #3478ff;
+  cursor: pointer;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.my-lesson-view-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.my-lesson-view-button:focus-visible,
+.my-lesson-drawer-close:focus-visible,
+.my-lesson-start-button:focus-visible {
+  outline: 3px solid rgba(52, 120, 255, 0.45);
+  outline-offset: 3px;
+}
+
+.my-lessons-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed #cbd9eb;
+  border-radius: 14px;
+  color: #65748b;
+  text-align: center;
+}
+
+.my-lesson-drawer-backdrop {
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(15, 31, 57, 0.42);
+  animation: my-lesson-backdrop-in 180ms ease-out both;
+}
+
+.my-lesson-drawer {
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  height: 100%;
+  padding: 22px 24px 26px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  box-shadow: -12px 0 34px rgba(22, 43, 74, 0.2);
+  animation: my-lesson-drawer-in 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.my-lesson-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+
+.my-lesson-drawer-kicker {
+  color: #3478ff;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.my-lesson-drawer-header h2 {
+  margin: 4px 0 0;
+  color: #102f67;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 19px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.my-lesson-drawer-close {
+  display: inline-flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #eef4fb;
+  color: #315077;
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.my-lesson-drawer-art {
+  display: flex;
+  height: 132px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 15px;
+}
+
+.my-lesson-drawer-art .lesson-illustration-svg {
+  max-height: 126px;
+}
+
+.my-lesson-art-note {
+  margin: 6px 0 13px;
+  color: #77869b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.my-lesson-detail-block {
+  margin-top: 13px;
+  padding: 12px 13px;
+  border: 1px solid #e8eef6;
+  border-radius: 13px;
+  background: #fbfdff;
+}
+
+.my-lesson-detail-block h3 {
+  margin: 0 0 5px;
+  color: #173b73;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.my-lesson-detail-block p,
+.my-lesson-detail-block li {
+  color: #5e6f87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.my-lesson-detail-block p {
+  margin: 0;
+}
+
+.my-lesson-detail-block ol {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.my-lesson-detail-block .my-lesson-vocabulary {
+  color: #17345f;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.my-lesson-detail-block .my-lesson-resource-note {
+  margin-top: 6px;
+  color: #748196;
+  font-size: 10px;
+}
+
+.my-lesson-detail-block .my-lesson-practice-meta {
+  display: block;
+  margin-top: 6px;
+  color: #748196;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.my-lesson-start-button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #3478ff;
+  box-shadow: 0 5px 13px rgba(52, 120, 255, 0.2);
+  color: #ffffff;
+  cursor: pointer;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.my-lesson-start-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.my-lesson-complete-message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #eaf9f0;
+  color: #236742;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+@keyframes my-lesson-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes my-lesson-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (max-width: 1200px) {
+  .my-lessons-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .my-lessons-page-heading {
+    gap: 14px;
+  }
+
+  .my-lesson-feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .my-lesson-feature-art {
+    min-height: 260px;
+    border-radius: 17px;
+  }
+
+  .my-lesson-feature-character {
+    top: 17px;
+    width: 112px;
+    height: 112px;
+    font-size: 72px;
+  }
+
+  .my-lesson-feature-hand {
+    right: 12%;
+    bottom: 13px;
+    left: 12%;
+    height: 112px;
+  }
+
+  .my-lesson-feature-hand .lesson-illustration-svg {
+    max-height: 108px;
+  }
+
+  .my-lesson-feature-spark--one {
+    top: 24px;
+  }
+
+  .my-lesson-feature-spark--two {
+    top: 67px;
+  }
+
+  .my-lesson-feature-kicker {
+    margin-top: 12px;
+  }
+
+  .my-lesson-feature-content h2 {
+    font-size: 21px;
+  }
+
+  .my-lesson-feature-explanation {
+    font-size: 12px;
+  }
+
+  .my-lesson-feature-steps ol {
+    font-size: 11px;
+  }
+
+  .my-lesson-start-button.my-lesson-open-button {
+    width: 100%;
+  }
+
+  .my-lessons-heading-icon {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .my-lessons-page-heading p {
+    font-size: 12px;
+  }
+
+  .my-lessons-intro {
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .my-lessons-intro-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .my-lessons-intro-copy h2 {
+    font-size: 13px;
+  }
+
+  .my-lessons-intro-copy p {
+    font-size: 10px;
+  }
+
+  .my-lessons-demo-tag {
+    display: none;
+  }
+
+  .my-lessons-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 10px;
+  }
+
+  .my-lesson-card {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  .my-lesson-card-copy {
+    padding: 9px 10px;
+  }
+
+  .my-lesson-card-copy h2 {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  .my-lesson-card-copy p {
+    font-size: 10px;
+  }
+
+  .my-lesson-drawer {
+    width: min(480px, 100%);
+    padding: 18px 17px 22px;
+  }
+}
+
+@media (max-width: 420px) {
+  .my-lesson-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-lesson-drawer-backdrop,
+  .my-lesson-drawer {
+    animation-duration: 1ms;
+  }
+}
+
+.student-dashboard.student-dashboard--my-lessons {
+  display: flex;
+  height: calc(100vh - 66px);
+  height: calc(100dvh - 66px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.student-dashboard-content.my-lessons-content {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  padding: clamp(8px, 1.8vh, 18px) clamp(10px, 2vw, 24px);
+  overflow: hidden;
+}
+
+.my-lessons-page {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.my-lessons-page-heading {
+  flex: 0 0 auto;
+  gap: clamp(10px, 1.5vw, 18px);
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+}
+
+.my-lesson-feature {
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(12px, 2.4vw, 32px);
+  margin-top: 0;
+  padding: clamp(12px, 2.2vh, 24px);
+  overflow: hidden;
+}
+
+.my-lesson-feature-art {
+  height: 100%;
+  min-height: 0;
+}
+
+.my-lesson-feature-character {
+  top: 50%;
+  width: clamp(88px, 12vw, 146px);
+  height: clamp(88px, 12vw, 146px);
+  transform: translate(-50%, -50%);
+  font-size: clamp(58px, 7.5vw, 92px);
+}
+
+.my-lesson-feature-hand {
+  right: 8%;
+  bottom: 8%;
+  left: 8%;
+  height: 35%;
+}
+
+.my-lesson-feature-hand .lesson-illustration-svg {
+  max-height: 100%;
+}
+
+.my-lesson-feature-content {
+  display: flex;
+  min-height: 0;
+  justify-content: center;
+  gap: clamp(10px, 2vh, 22px);
+  padding: 0;
+}
+
+.my-lesson-feature-content h2 {
+  font-size: clamp(21px, 2.5vw, 34px);
+  line-height: 1.45;
+}
+
+.my-lesson-feature-content > p {
+  margin: 0;
+  color: #5e6f87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(14px, 1.4vw, 18px);
+  line-height: 1.6;
+}
+
+.my-lesson-start-button {
+  width: min(100%, 300px);
+  margin-top: 2px;
+}
+
+.my-lesson-start-button:disabled {
+  opacity: 0.76;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .student-dashboard.student-dashboard--my-lessons {
+    flex-direction: column;
+  }
+
+  .student-dashboard.student-dashboard--my-lessons .student-dashboard-sidebar {
+    flex: 0 0 auto;
+  }
+
+  .student-dashboard-content.my-lessons-content {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 1 1 0;
+    padding: 8px 12px;
+  }
+
+  .my-lessons-page-heading {
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .my-lessons-heading-icon {
+    flex-basis: 62px;
+    width: 62px;
+    height: 62px;
+  }
+
+  .my-lessons-page-heading h1 {
+    font-size: clamp(19px, 5vw, 24px);
+  }
+
+  .my-lessons-page-heading p {
+    margin-top: 2px;
+    font-size: clamp(10px, 3vw, 12px);
+  }
+
+  .my-lesson-feature {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(8px, 1.4vh, 14px);
+    padding: clamp(9px, 2.4vw, 14px);
+    border-radius: 18px;
+  }
+
+  .my-lesson-feature-art {
+    min-height: 0;
+    border-radius: 14px;
+  }
+
+  .my-lesson-feature-character {
+    width: clamp(78px, 24vw, 112px);
+    height: clamp(78px, 24vw, 112px);
+    font-size: clamp(54px, 18vw, 72px);
+  }
+
+  .my-lesson-feature-hand {
+    right: 10%;
+    bottom: 6%;
+    left: 10%;
+    height: 36%;
+  }
+
+  .my-lesson-feature-content {
+    align-items: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    text-align: center;
+  }
+
+  .my-lesson-feature-content h2 {
+    font-size: clamp(18px, 5vw, 23px);
+  }
+
+  .my-lesson-feature-content > p {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+
+  .my-lesson-start-button {
+    width: min(100%, 300px);
+    min-height: 44px;
+    margin-top: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .my-lessons-heading-icon {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.my-lessons-dashboard-cards {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+@media (min-width: 721px) {
+  .my-lessons-dashboard-cards {
+    flex: 0 1 560px;
+    margin-block: auto;
+  }
+}
+
+.my-lessons-dashboard-card {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.1vh, 12px);
+  padding: clamp(10px, 1.8vw, 22px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 9px 24px rgba(49, 79, 128, 0.11);
+  text-align: center;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.my-lessons-dashboard-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 28px rgba(49, 79, 128, 0.16);
+}
+
+.my-lessons-dashboard-card--progress {
+  background: linear-gradient(145deg, #dff3ff, #cce8ff);
+}
+
+.my-lessons-dashboard-card--practice {
+  background: linear-gradient(145deg, #e1f8ed, #c9efdc);
+}
+
+.my-lessons-dashboard-card--goal {
+  background: linear-gradient(145deg, #fff5d5, #ffebae);
+}
+
+.my-lessons-dashboard-card h2 {
+  margin: 0;
+  color: #244878;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.my-lessons-progress-ring {
+  position: relative;
+  display: grid;
+  width: clamp(88px, 10vw, 132px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.my-lessons-progress-ring::before {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: inherit;
+  background: #e9f6ff;
+  content: "";
+}
+
+.my-lessons-progress-ring span {
+  position: relative;
+  color: #244878;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.my-lessons-card-value {
+  color: #1c4f84;
+  font-family: Arial, sans-serif;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.my-lessons-dashboard-card p {
+  max-width: 100%;
+  margin: 0;
+  color: #49627c;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(11px, 1.1vw, 14px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.my-lessons-card-letter {
+  display: grid;
+  width: clamp(70px, 8vw, 104px);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 4px solid rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.58);
+  box-shadow: 0 7px 18px rgba(55, 102, 83, 0.09);
+  color: #28664d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(40px, 5vw, 60px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.my-lessons-dashboard-card--goal .my-lessons-card-letter {
+  color: #8a6413;
+}
+
+.my-lessons-demo-label {
+  color: #61758b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.my-lessons-goal-indicator {
+  display: flex;
+  width: min(100%, 150px);
+  height: 9px;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.my-lessons-goal-indicator span {
+  width: 14px;
+  height: 5px;
+  border-radius: inherit;
+  background: #f0b832;
+}
+
+.my-lessons-card-button {
+  width: min(100%, 210px);
+  min-height: 42px;
+  margin-top: 2px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 11px rgba(51, 83, 113, 0.1);
+  color: #315a82;
+  cursor: not-allowed;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 800;
+  line-height: 1.4;
+  opacity: 0.82;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.my-lessons-card-button:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 15px rgba(51, 83, 113, 0.15);
+}
+
+.my-lessons-card-button:disabled {
+  opacity: 0.72;
+}
+
+.my-lessons-tutor-message {
+  display: flex;
+  min-height: 52px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(8px, 1.2vh, 12px);
+  padding: 6px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  background: linear-gradient(100deg, #e3f6ff, #f1eaff 58%, #fff3d4);
+  box-shadow: 0 5px 16px rgba(49, 79, 128, 0.09);
+}
+
+.my-lessons-tutor-message img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+}
+
+.my-lessons-tutor-message p {
+  margin: 0;
+  color: #31537d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .my-lessons-dashboard-cards {
+    flex: 1 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 0;
+  }
+
+  .my-lessons-dashboard-card {
+    justify-content: space-evenly;
+    gap: clamp(4px, 0.8vh, 7px);
+    padding: 8px 5px;
+    border-radius: 15px;
+  }
+
+  .my-lessons-dashboard-card h2 {
+    font-size: clamp(10px, 3.1vw, 13px);
+  }
+
+  .my-lessons-progress-ring {
+    width: clamp(44px, 13vw, 64px);
+  }
+
+  .my-lessons-progress-ring::before {
+    inset: 5px;
+  }
+
+  .my-lessons-progress-ring span {
+    font-size: clamp(27px, 8vw, 38px);
+  }
+
+  .my-lessons-card-value {
+    font-size: clamp(16px, 5vw, 22px);
+  }
+
+  .my-lessons-dashboard-card p {
+    font-size: clamp(9px, 2.5vw, 10px);
+    line-height: 1.4;
+  }
+
+  .my-lessons-card-letter {
+    width: clamp(38px, 11vw, 52px);
+    border-width: 2px;
+    font-size: clamp(25px, 7.5vw, 34px);
+  }
+
+  .my-lessons-demo-label {
+    font-size: 8px;
+  }
+
+  .my-lessons-goal-indicator {
+    width: 78%;
+    height: 7px;
+  }
+
+  .my-lessons-card-button {
+    width: 100%;
+    min-height: 34px;
+    padding: 4px 2px;
+    border-radius: 9px;
+    font-size: clamp(8px, 2.5vw, 10px);
+  }
+
+  .my-lessons-tutor-message {
+    min-height: 42px;
+    gap: 8px;
+    margin-top: 7px;
+    padding: 4px 9px;
+    border-radius: 12px;
+  }
+
+  .my-lessons-tutor-message img {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .my-lessons-tutor-message p {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-lessons-dashboard-card,
+  .my-lessons-card-button {
+    transition: none;
   }
 }

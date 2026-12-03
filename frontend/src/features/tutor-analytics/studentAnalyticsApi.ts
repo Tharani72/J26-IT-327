@@ -41,8 +41,9 @@ export interface StudentDashboardResponse {
   }
 }
 
-export async function fetchStudentDashboard(): Promise<StudentDashboardResponse> {
-  const response = await fetch("/api/student/dashboard", { credentials: "include" })
+export async function fetchStudentDashboard(studentId: string): Promise<StudentDashboardResponse> {
+  const query = new URLSearchParams({ studentId })
+  const response = await fetch("/api/student/dashboard?" + query.toString())
   if (!response.ok) {
     let code = "DASHBOARD_UNAVAILABLE"
     try {

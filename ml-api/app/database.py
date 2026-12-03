@@ -20,33 +20,10 @@ class AnalyticsRepository:
             import psycopg
             from psycopg.rows import dict_row
 
-            return psycopg.connect(dsn, row_factory=dict_row)
+            return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=5)
         except Exception:
             # Keep connection details and secrets out of API responses and logs.
             raise DatabaseUnavailable("Database connection is unavailable.") from None
-
-    def get_synthetic_student(self, student_code: str) -> dict[str, Any] | None:
-        code = student_code.strip().upper()
-        if code not in DEMO_STUDENT_CODES:
-            return None
-        try:
-            with self._connect() as connection:
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        """
-                        SELECT student_code, full_name, email, grade, data_source
-                        FROM public.analytics_students
-                        WHERE student_code = %s
-                          AND data_source = 'synthetic'
-                        """,
-                        (code,),
-                    )
-                    row = cursor.fetchone()
-                    return dict(row) if row else None
-        except DatabaseUnavailable:
-            raise
-        except Exception:
-            raise DatabaseUnavailable("Synthetic student lookup failed.") from None
 
     def get_synthetic_dashboard(self, student_code: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
         code = student_code.strip().upper()

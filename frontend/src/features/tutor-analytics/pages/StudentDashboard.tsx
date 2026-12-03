@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import SiteNavbar from "../../../components/navigation/SiteNavbar"
 import { fetchStudentDashboard, type StudentDashboardResponse } from "../studentAnalyticsApi"
-import { signOutDemoStudent } from "../../../services/authService"
 import {
   getDemoStudentById,
   type StudentDemoProfile,
   type StudentLearningSession,
   type StudentRecommendation,
 } from "../studentDemoData"
+import eyeGazeBannerImage from "./Images/Banner.png"
+import aiPredictionIcon from "./Images/AI Icon.png"
 import studentDashboardImage from "./Images/StudentDashboard.png"
 import "./StudentDashboard.css"
 
@@ -22,8 +23,8 @@ type SidebarIconName =
 
 const sidebarItems: { id: SidebarIconName; label: string; icon: SidebarIconName }[] = [
   { id: "home", label: "\u0db8\u0dd4\u0dbd\u0dca \u0db4\u0dd2\u0da7\u0dd4\u0dc0", icon: "home" },
-  { id: "lessons", label: "\u0db4\u0dcf\u0da9\u0db8\u0dca \u0d89\u0d9c\u0dd9\u0db1\u0dd4\u0db8", icon: "lessons" },
   { id: "my-lessons", label: "\u0db8\u0d9c\u0dda \u0db4\u0dcf\u0da9\u0db8", icon: "my-lessons" },
+  { id: "lessons", label: "\u0db4\u0dcf\u0da9\u0db8\u0dca \u0d89\u0d9c\u0dd9\u0db1\u0dd4\u0db8", icon: "lessons" },
   { id: "progress", label: "\u0db8\u0d9c\u0dda \u0db4\u0dca\u200d\u0dbb\u0d9c\u0dad\u0dd2\u0dba", icon: "progress" },
   { id: "recommendations", label: "\u0db1\u0dd2\u0dbb\u0dca\u0daf\u0dda\u0dc1", icon: "recommendations" },
   { id: "games", label: "\u0d9a\u0dca\u200d\u0dbb\u0dd3\u0da9\u0dcf \u0dc4\u0dcf \u0d9a\u0da7\u0dba\u0dd4\u0dad\u0dd4", icon: "games" },
@@ -36,17 +37,26 @@ type SummaryCard = {
   id: string
   title: string
   subtitle: string
+  description: string
   value: string
   progress: number
   color: string
   icon: SummaryCardIconName
 }
 
+type PracticeActivity = {
+  id: string
+  title: string
+  description: string
+  artwork: LessonArtworkKind
+  lesson?: RecentLesson
+}
+
 const summaryCardDefinitions: Omit<SummaryCard, "value" | "progress">[] = [
-  { id: "accuracy", title: "නිවැරදි බව", subtitle: "Accuracy", color: "#20C96B", icon: "target" },
-  { id: "attention", title: "අවධානය", subtitle: "Accuracy", color: "#397BFF", icon: "eye" },
-  { id: "completed-lessons", title: "සම්පූර්ණ කළ පාඩම්", subtitle: "Completed Lessons", color: "#FFB800", icon: "book" },
-  { id: "overall-progress", title: "සමස්ත ප්‍රගතිය", subtitle: "Overall Progress", color: "#A64DFF", icon: "chart" },
+  { id: "accuracy", title: "සංඥා නිවැරදිභාවය", subtitle: "Gesture accuracy", description: "පුහුණුවේදී නිවැරදිව කළ සංඥා ප්‍රතිශතය.", color: "#20C96B", icon: "target" },
+  { id: "attention", title: "අවධානය", subtitle: "Eye-Gaze attention", description: "සැසියේදී පාඩමට යොමු වූ අවධානයේ දර්ශකය.", color: "#397BFF", icon: "eye" },
+  { id: "completed-lessons", title: "සම්පූර්ණ කළ පාඩම්", subtitle: "Completed lessons", description: "සම්පූර්ණ කළ වාර්තාගත පාඩම් ගණන.", color: "#FFB800", icon: "book" },
+  { id: "overall-progress", title: "පාඩම් ප්‍රගතිය", subtitle: "Session completion", description: "වාර්තාගත පාඩම්වල සාමාන්‍ය සම්පූර්ණ කිරීම.", color: "#A64DFF", icon: "chart" },
 ]
 
 function SummaryCardIcon({ icon }: { icon: SummaryCardIconName }) {
@@ -90,21 +100,21 @@ function SummaryCardIcon({ icon }: { icon: SummaryCardIconName }) {
   )
 }
 
-type LearningProgressKey = "accuracy" | "attention" | "proficiency"
+type LearningProgressKey = "accuracy" | "attention" | "completion"
 
 type LearningProgressDatum = {
-  week: string
+  sessionLabel: string
   accuracy: number
   attention: number
-  proficiency: number
+  completion: number
 }
 
 type StudentPrediction = StudentDashboardResponse["prediction"]
 
 const learningProgressSeries: { key: LearningProgressKey; label: string; color: string }[] = [
-  { key: "accuracy", label: "\u0db1\u0dd2\u0dc0\u0dd0\u0dbb\u0daf\u0dd2\u0020\u0db6\u0dc0", color: "#10C98A" },
-  { key: "attention", label: "\u0d85\u0dc0\u0db0\u0dcf\u0db1\u0dba\u0020\u0028\u0045\u0079\u0065\u0020\u0047\u0061\u007a\u0065\u0029", color: "#3478FF" },
-  { key: "proficiency", label: "\u0db4\u0dca\u200d\u0dbb\u0dad\u0dd2\u0da0\u0dcf\u0dbb\u0020\u0d9a\u0dcf\u0dbd\u0dba", color: "#8B3DFF" },
+  { key: "accuracy", label: "සංඥා නිවැරදිතාව", color: "#10C98A" },
+  { key: "attention", label: "අවධානය (Eye-Gaze)", color: "#3478FF" },
+  { key: "completion", label: "සමස්ත ප්‍රගතිය", color: "#8B3DFF" },
 ]
 
 function chartY(value: number) {
@@ -112,32 +122,98 @@ function chartY(value: number) {
 }
 
 function chartX(index: number, count: number) {
-  return ((index + 0.5) * 700) / count
+  return ((index + 0.5) * 640) / count
 }
 
 function weeklyChartPath(key: LearningProgressKey, data: LearningProgressDatum[]) {
-  return data.map((datum, index) => {
-    const command = index === 0 ? "M" : "L"
-    return command + " " + chartX(index, data.length) + " " + chartY(datum[key])
-  }).join(" ")
+  const points = data.map((datum, index) => ({
+    x: chartX(index, data.length),
+    y: chartY(datum[key]),
+  }))
+
+  if (points.length < 2) {
+    return points.length ? `M ${points[0].x} ${points[0].y}` : ""
+  }
+
+  return points.reduce((path, point, index) => {
+    if (index === 0) return `M ${point.x} ${point.y}`
+    const previous = points[index - 1]
+    const beforePrevious = points[index - 2] ?? previous
+    const next = points[index + 1] ?? point
+    const firstControlX = previous.x + (point.x - beforePrevious.x) / 6
+    const firstControlY = previous.y + (point.y - beforePrevious.y) / 6
+    const secondControlX = point.x - (next.x - previous.x) / 6
+    const secondControlY = point.y - (next.y - previous.y) / 6
+    return `${path} C ${firstControlX} ${firstControlY}, ${secondControlX} ${secondControlY}, ${point.x} ${point.y}`
+  }, "")
+}
+
+function weeklyChartAreaPath(key: LearningProgressKey, data: LearningProgressDatum[]) {
+  if (!data.length) return ""
+  const line = weeklyChartPath(key, data)
+  const firstX = chartX(0, data.length)
+  const lastX = chartX(data.length - 1, data.length)
+  return `${line} L ${lastX} 172 L ${firstX} 172 Z`
 }
 
 function LearningProgressChart({ data, prediction }: { data: LearningProgressDatum[]; prediction: StudentPrediction }) {
-  const axisValues = [100, 80, 60, 40, 20, 0]
+  const axisValues = [100, 75, 50, 25, 0]
+  const chartData = data.slice(-5)
+  const latestDatum = chartData[chartData.length - 1]
+  const latestProgress = latestDatum ? Math.round(latestDatum.completion) : null
+  const [activePoint, setActivePoint] = useState<{
+    label: string
+    value: number
+    color: string
+    x: number
+    y: number
+  } | null>(null)
+
+  const endpointLabels = latestDatum
+    ? learningProgressSeries
+      .map((series) => ({
+        ...series,
+        value: latestDatum[series.key],
+        y: chartY(latestDatum[series.key]),
+      }))
+      .sort((left, right) => left.y - right.y)
+    : []
+  const endpointLabelPositions = endpointLabels.map((point) => point.y)
+  endpointLabelPositions.forEach((position, index) => {
+    endpointLabelPositions[index] = Math.max(14, position, (endpointLabelPositions[index - 1] ?? -8) + 22)
+  })
+  for (let index = endpointLabelPositions.length - 2; index >= 0; index -= 1) {
+    endpointLabelPositions[index] = Math.min(endpointLabelPositions[index], endpointLabelPositions[index + 1] - 22)
+  }
 
   return (
     <section className="learning-progress-card" aria-labelledby="learning-progress-title">
       <header className="learning-progress-header">
-        <div className="learning-progress-heading">
-          <svg className="learning-progress-heading-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="3.5" y="5" width="17" height="16" rx="2" />
-            <path d="M8 3v4M16 3v4M4 10h16M7.5 16l3-3 2.5 2 4-4" />
-          </svg>
-          <h2 id="learning-progress-title">{"\u0db4\u0dc3\u0dd4\u0d9c\u0dd2\u0dba\u0020\u0d89\u0d9c\u0dd9\u0db1\u0dd4\u0db8\u0dca\u0020\u0db4\u0dca\u200d\u0dbb\u0d9c\u0dad\u0dd2\u0dba"}</h2>
+        <div className="learning-progress-heading-row">
+          <div className="learning-progress-heading">
+            <span className="learning-progress-heading-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 19V5m0 14h16" />
+                <path d="m7 15 4-4 3 2 5-6" />
+                <circle cx="7" cy="15" r="1" />
+                <circle cx="11" cy="11" r="1" />
+                <circle cx="14" cy="13" r="1" />
+                <circle cx="19" cy="7" r="1" />
+              </svg>
+            </span>
+            <span className="learning-progress-heading-copy">
+              <h2 id="learning-progress-title">{"\u0db4\u0dc3\u0dd4\u0d9c\u0dd2\u0dba\u0020\u0d89\u0d9c\u0dd9\u0db1\u0dd4\u0db8\u0dca\u0020\u0db4\u0dca\u200d\u0dbb\u0d9c\u0dad\u0dd2\u0dba"}</h2>
+              <span>Learning Progress Overview</span>
+            </span>
+          </div>
+          <div className="learning-progress-indicator" aria-label="ප්‍රගති දර්ශකය">
+            <span>ප්‍රගති දර්ශකය</span>
+            <strong>{latestProgress === null ? "—" : `${latestProgress}%`}</strong>
+          </div>
         </div>
         <div className="learning-progress-legend" aria-label="Chart legend">
           {learningProgressSeries.map((series) => (
-            <span className="learning-progress-legend-item" key={series.key}>
+            <span className={`learning-progress-legend-item learning-progress-legend-item--${series.key}`} key={series.key}>
               <span className="learning-progress-legend-swatch" style={{ backgroundColor: series.color }} />
               {series.label}
             </span>
@@ -145,17 +221,26 @@ function LearningProgressChart({ data, prediction }: { data: LearningProgressDat
         </div>
       </header>
 
-      <div className="learning-progress-plot" role="group" aria-label={"Learning progress across " + data.length + " sessions"}>
+      {chartData.length ? (
+      <div className="learning-progress-plot" role="group" aria-label={"Learning progress across " + chartData.length + " sessions"}>
         <div className="learning-progress-y-axis" aria-hidden="true">
           {axisValues.map((value) => <span key={value}>{value}%</span>)}
         </div>
-        <div className="learning-progress-plot-area" aria-hidden="true">
-          <svg viewBox="0 0 700 180" preserveAspectRatio="none">
+        <div className="learning-progress-plot-area">
+          <svg viewBox="0 0 760 180" preserveAspectRatio="none" role="group" aria-label="Learning progress data points">
+            <defs>
+              {learningProgressSeries.map((series) => (
+                <linearGradient id={`learning-progress-fill-${series.key}`} key={series.key} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor={series.color} stopOpacity="0.16" />
+                  <stop offset="100%" stopColor={series.color} stopOpacity="0.01" />
+                </linearGradient>
+              ))}
+            </defs>
             {axisValues.map((value) => (
               <line
                 key={value}
                 x1="0"
-                x2="700"
+                x2="640"
                 y1={chartY(value)}
                 y2={chartY(value)}
                 className="learning-progress-grid-line"
@@ -163,48 +248,131 @@ function LearningProgressChart({ data, prediction }: { data: LearningProgressDat
             ))}
             {learningProgressSeries.map((series) => (
               <path
-                key={series.key}
-                d={weeklyChartPath(series.key, data)}
-                fill="none"
-                stroke={series.color}
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                key={`${series.key}-area`}
+                d={weeklyChartAreaPath(series.key, chartData)}
+                fill={`url(#learning-progress-fill-${series.key})`}
+                className="learning-progress-series-area"
               />
             ))}
-          </svg>
-          <div className="learning-progress-markers" aria-hidden="true">
-            {learningProgressSeries.flatMap((series) =>
-              data.map((datum, index) => (
-                <span
-                  key={series.key + "-" + index}
-                  className="learning-progress-marker"
-                  style={{
-                    borderColor: series.color,
-                    left: ((index + 0.5) / data.length) * 100 + "%",
-                    top: (chartY(datum[series.key]) / 180) * 100 + "%",
-                  }}
+            {learningProgressSeries.map((series) => (
+              <g key={series.key}>
+                <path
+                  d={weeklyChartPath(series.key, chartData)}
+                  fill="none"
+                  stroke={series.color}
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="learning-progress-series-line"
                 />
-              ))
-            )}
-          </div>
+                {chartData.map((datum, index) => (
+                  <circle
+                    key={series.key + "-point-" + index}
+                    cx={chartX(index, chartData.length)}
+                    cy={chartY(datum[series.key])}
+                    r="5"
+                    fill="#ffffff"
+                    stroke={series.color}
+                    strokeWidth="3"
+                    className="learning-progress-series-point"
+                    tabIndex={0}
+                    role="img"
+                    aria-label={`${series.label}: ${Math.round(datum[series.key])}% · ${datum.sessionLabel}`}
+                    onMouseEnter={() => setActivePoint({
+                      label: `${series.label} · ${datum.sessionLabel}`,
+                      value: datum[series.key],
+                      color: series.color,
+                      x: chartX(index, chartData.length),
+                      y: chartY(datum[series.key]),
+                    })}
+                    onMouseLeave={() => setActivePoint(null)}
+                    onFocus={() => setActivePoint({
+                      label: `${series.label} · ${datum.sessionLabel}`,
+                      value: datum[series.key],
+                      color: series.color,
+                      x: chartX(index, chartData.length),
+                      y: chartY(datum[series.key]),
+                    })}
+                    onBlur={() => setActivePoint(null)}
+                  >
+                    <title>{series.label}: {Math.round(datum[series.key])}% · {datum.sessionLabel}</title>
+                  </circle>
+                ))}
+              </g>
+            ))}
+            {endpointLabels.map((point, index) => (
+              <g key={`${point.key}-endpoint`} className="learning-progress-endpoint">
+                <path
+                  d={`M ${chartX(chartData.length - 1, chartData.length) + 8} ${point.y} L 650 ${endpointLabelPositions[index]}`}
+                  stroke={point.color}
+                  strokeOpacity="0.45"
+                  strokeWidth="1.5"
+                />
+                <rect
+                  x="652"
+                  y={endpointLabelPositions[index] - 10}
+                  width="52"
+                  height="20"
+                  rx="10"
+                  fill="#ffffff"
+                  stroke={point.color}
+                  strokeOpacity="0.32"
+                />
+                <text x="678" y={endpointLabelPositions[index] + 4} fill={point.color} textAnchor="middle">
+                  {Math.round(point.value)}%
+                </text>
+              </g>
+            ))}
+          </svg>
+          {activePoint && (
+            <div
+              className="learning-progress-tooltip"
+              role="status"
+              style={{
+                left: `${(activePoint.x / 760) * 100}%`,
+                top: `${Math.max(22, (activePoint.y / 180) * 100)}%`,
+                borderColor: activePoint.color,
+              }}
+            >
+              <span>{activePoint.label}</span>
+              <strong style={{ color: activePoint.color }}>{Math.round(activePoint.value)}%</strong>
+            </div>
+          )}
         </div>
-        <div className="learning-progress-x-axis" aria-hidden="true" style={{ gridTemplateColumns: "repeat(" + data.length + ", minmax(0, 1fr))" }}>
-          {data.map((datum) => <span key={datum.week}>{datum.week}</span>)}
+        <div className="learning-progress-x-axis" aria-hidden="true" style={{ gridTemplateColumns: "repeat(" + chartData.length + ", minmax(0, 1fr))" }}>
+          {chartData.map((datum) => <span key={datum.sessionLabel}>{datum.sessionLabel}</span>)}
         </div>
       </div>
+      ) : (
+        <p className="learning-progress-empty">ප්‍රගති ප්‍රස්ථාරය පෙන්වීමට සැසි දත්ත තවම නැත.</p>
+      )}
       <div className="learning-progress-prediction" role="note">
+        <span className="learning-progress-prediction-icon" aria-hidden="true">
+          <img src={aiPredictionIcon} alt="" />
+        </span>
         <div className="learning-progress-prediction-copy">
-          <strong>ඊළඟ සැසියේ අපේක්ෂිත නිවැරදිභාවය</strong>
-          <span>{prediction.modelName} · {new Intl.DateTimeFormat("si-LK", { dateStyle: "short", timeStyle: "short" }).format(new Date(prediction.generatedAt))}</span>
+          <div className="learning-progress-prediction-title">
+            <strong>ඊළඟ සැසිය සඳහා ML අනාවැකිය</strong>
+            <span className="learning-progress-prediction-model">{prediction.modelName}</span>
+          </div>
         </div>
-        <strong className="learning-progress-prediction-value">{prediction.value.toFixed(1)}%</strong>
+        <div className="learning-progress-prediction-result">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1.4" />
+            <path d="m15.5 8.5 5-5m-3.5 0h3.5V7" />
+          </svg>
+          <strong className="learning-progress-prediction-value">
+            <span className="learning-progress-prediction-value-text">{prediction.value.toFixed(1)}%</span>
+          </strong>
+        </div>
       </div>
     </section>
   )
 }
 
-type EyeGazeIconName = "eye" | "target" | "eye-off" | "clock" | "zap" | "smile" | "arrow"
+type EyeGazeIconName = "eye" | "target" | "eye-off" | "clock" | "zap" | "arrow"
 type EyeGazeMetricTone = "green" | "pink" | "blue"
 
 type EyeGazeMetric = {
@@ -261,12 +429,6 @@ function EyeGazeIcon({ name }: { name: EyeGazeIconName }) {
         </>
       )}
       {name === "zap" && <path d="M13 2 4 14h7l-1 8 10-13h-7l0-7Z" />}
-      {name === "smile" && (
-        <>
-          <circle cx="12" cy="12" r="9.5" />
-          <path d="M8.5 10h.01M15.5 10h.01M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" />
-        </>
-      )}
       {name === "arrow" && <path d="M5 12h14m-6-6 6 6-6 6" />}
     </svg>
   )
@@ -281,12 +443,13 @@ type EyeGazeDashboardMetrics = {
 }
 
 function EyeGazeAnalytics({ metrics }: { metrics: EyeGazeDashboardMetrics }) {
+  const [showDetails, setShowDetails] = useState(false)
   const circumference = 2 * Math.PI * 48
   const attentionProgress = Math.round(metrics.attentionScore)
   const metricValues = [
     Math.round(metrics.onTaskRatio) + "%",
     Math.round(metrics.lookingAwayCount) + " \u0dc0\u0dcf\u0dbb",
-    (metrics.gazeDurationSeconds === null ? "—" : metrics.gazeDurationSeconds.toFixed(1)) + " තත්පර",
+    (metrics.gazeDurationSeconds === null ? "ලබාගත නොහැක" : metrics.gazeDurationSeconds.toFixed(1) + " තත්පර"),
     metrics.responseTimeSeconds.toFixed(1) + " තත්පර",
   ]
   const eyeGazeMetrics = eyeGazeMetricDefinitions.map((metric, index) => ({
@@ -295,7 +458,7 @@ function EyeGazeAnalytics({ metrics }: { metrics: EyeGazeDashboardMetrics }) {
   }))
 
   return (
-    <section className="eye-gaze-analytics" aria-labelledby="eye-gaze-title">
+    <section className="eye-gaze-analytics" id="eye-gaze-analytics" aria-labelledby="eye-gaze-title">
       <header className="eye-gaze-header">
         <div className="eye-gaze-title-group">
           <span className="eye-gaze-header-icon">
@@ -306,12 +469,23 @@ function EyeGazeAnalytics({ metrics }: { metrics: EyeGazeDashboardMetrics }) {
             <span>(Eye Gaze Analytics)</span>
           </div>
         </div>
-        <button className="eye-gaze-details-button" type="button">
-          <span>සවිස්තර බලන්න</span>
+        <button
+          className="eye-gaze-details-button"
+          type="button"
+          aria-expanded={showDetails}
+          aria-controls="eye-gaze-explanation"
+          onClick={() => setShowDetails((visible) => !visible)}
+        >
+          <span>{showDetails ? "විස්තර සඟවන්න" : "සවිස්තර බලන්න"}</span>
           <EyeGazeIcon name="arrow" />
         </button>
       </header>
 
+      {showDetails && (
+        <p className="eye-gaze-explanation" id="eye-gaze-explanation">
+          මෙම මිනුම් පාඩම් සැසියේදී සටහන් වූ නිරතවීම පෙන්වයි. ඒවා වෛද්‍ය හෝ මානසික සෞඛ්‍ය නිර්ණයක් නොවේ.
+        </p>
+      )}
       <div className="eye-gaze-content">
         <div className="eye-gaze-overview">
           <div
@@ -339,10 +513,6 @@ function EyeGazeAnalytics({ metrics }: { metrics: EyeGazeDashboardMetrics }) {
               <span>අවධානය</span>
             </div>
           </div>
-          <span className="eye-gaze-status">
-            <EyeGazeIcon name="smile" />
-            <span>{attentionProgress >= 70 ? "හොඳ අවධානයක්" : "අවධානය වැඩිදියුණු කරමු"}</span>
-          </span>
         </div>
 
         <div className="eye-gaze-metrics" aria-label="Eye gaze analytics metrics">
@@ -358,6 +528,9 @@ function EyeGazeAnalytics({ metrics }: { metrics: EyeGazeDashboardMetrics }) {
             </article>
           ))}
         </div>
+      </div>
+      <div className="eye-gaze-banner">
+        <img src={eyeGazeBannerImage} alt="" />
       </div>
     </section>
   )
@@ -456,23 +629,43 @@ function LessonIllustration({ kind }: { kind: LessonArtworkKind }) {
   )
 }
 
-function RecentLearningActivity({ lessons }: { lessons: RecentLesson[] }) {
+function RecentLearningActivity({
+  lessons,
+  onSelectLesson,
+}: {
+  lessons: RecentLesson[]
+  onSelectLesson: (lesson: RecentLesson) => void
+}) {
+  const [showAll, setShowAll] = useState(false)
+  const visibleLessons = showAll ? lessons : lessons.slice(0, 4)
+
   return (
-    <section className="recent-learning-section" aria-labelledby="recent-learning-title">
+    <section className="recent-learning-section" id="recent-learning" aria-labelledby="recent-learning-title">
       <header className="bottom-section-header">
         <div className="bottom-section-heading">
           <span className="recent-learning-heading-icon"><ActivitySectionIcon name="clock" /></span>
           <h2 id="recent-learning-title">මෑතකදී ඉගෙනුම් පාඩම්</h2>
         </div>
-        <button className="recent-learning-all-button" type="button">
-          <span>සියල්ල බලන්න</span>
+        <button
+          className="recent-learning-all-button"
+          type="button"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((visible) => !visible)}
+        >
+          <span>{showAll ? "අඩුවෙන් බලන්න" : "සියල්ල බලන්න"}</span>
           <ActivitySectionIcon name="arrow" />
         </button>
       </header>
 
       <div className="recent-lesson-grid">
-        {lessons.map((lesson) => (
-          <article className="recent-lesson-card" key={lesson.id}>
+        {visibleLessons.map((lesson) => (
+          <button
+            className="recent-lesson-card"
+            key={lesson.id}
+            type="button"
+            aria-label={lesson.title + " · පාඩම් විස්තර බලන්න"}
+            onClick={() => onSelectLesson(lesson)}
+          >
             <div className={`recent-lesson-artwork recent-lesson-artwork--${lesson.artwork}`}>
               <LessonIllustration kind={lesson.artwork} />
             </div>
@@ -486,35 +679,46 @@ function RecentLearningActivity({ lessons }: { lessons: RecentLesson[] }) {
                 {lesson.attemptCount} {"\u0d89\u0dad\u0dca\u0dc3\u0dcf\u0dc4"} · {lesson.mistakeRate}% {"\u0daf\u0ddd\u0dc2"}
               </p>
             </div>
-          </article>
+          </button>
         ))}
       </div>
     </section>
   )
 }
 
-function RecommendedLearningActivity({ recommendation }: { recommendation: StudentRecommendation }) {
+function RecommendedLearningActivity({
+  recommendation,
+  onStart,
+}: {
+  recommendation: StudentRecommendation | null
+  onStart: () => void
+}) {
   return (
-    <aside className="recommended-lesson-section" aria-labelledby="recommended-lesson-title">
+    <aside className="recommended-lesson-section" id="recommended-lesson" aria-labelledby="recommended-lesson-title">
       <header className="recommended-lesson-header">
         <span className="recommended-lesson-star"><ActivitySectionIcon name="star" /></span>
-        <h2 id="recommended-lesson-title">ඔබට ගැළපෙන ඊළඟ පාඩම</h2>
+        <h2 id="recommended-lesson-title">ඔයාට ගැළපෙන පාඩම්</h2>
       </header>
-
-      <div className="recommended-lesson-panel">
-        <div className="recommended-lesson-artwork">
-          <LessonIllustration kind="paired-hands" />
-        </div>
-        <div className="recommended-lesson-copy">
-          <h3>{recommendation.title}</h3>
-          <p>{recommendation.description}</p>
-        </div>
-      </div>
-
-      <button className="recommended-lesson-button" type="button">
-        <span>පාඩම ආරම්භ කරන්න</span>
-        <ActivitySectionIcon name="arrow" />
-      </button>
+      {recommendation ? (
+        <>
+          <p className="recommendation-source-note">වාර්තාගත නිවැරදිභාවය අනුව නීති-පාදක නිර්දේශයක් · AI මඟින් ජනනය කළ එකක් නොවේ.</p>
+          <div className="recommended-lesson-panel">
+            <div className="recommended-lesson-artwork">
+              <LessonIllustration kind="paired-hands" />
+            </div>
+            <div className="recommended-lesson-copy">
+              <h3>{recommendation.title}</h3>
+              <p>{recommendation.description}</p>
+            </div>
+          </div>
+          <button className="recommended-lesson-button" type="button" onClick={onStart}>
+            <span>පාඩම ආරම්භ කරන්න</span>
+            <ActivitySectionIcon name="arrow" />
+          </button>
+        </>
+      ) : (
+        <p className="recommendation-source-note">නිර්දේශයක් ලබාදීමට තවත් වාර්තාගත ඉගෙනුම් සැසි අවශ්‍යයි.</p>
+      )}
     </aside>
   )
 }
@@ -666,10 +870,10 @@ function buildStudentSummaryCards(student: StudentDemoProfile): SummaryCard[] {
 
 function buildLearningProgressData(student: StudentDemoProfile): LearningProgressDatum[] {
   return student.sessions.map((session, index) => ({
-    week: "සති " + (index + 1),
+    sessionLabel: "සැසි " + (index + 1),
     accuracy: session.gestureAccuracy,
     attention: session.attentionScore,
-    proficiency: session.learningProgress,
+    completion: session.learningProgress,
   }))
 }
 
@@ -688,7 +892,7 @@ function buildEyeGazeMetrics(student: StudentDemoProfile): EyeGazeDashboardMetri
 }
 
 function buildRecentLessons(student: StudentDemoProfile): RecentLesson[] {
-  return student.sessions.slice(-4).reverse().map((session) => ({
+  return [...student.sessions].reverse().map((session) => ({
     id: session.id,
     title: session.lessonTitle,
     completedAt: session.date,
@@ -699,30 +903,252 @@ function buildRecentLessons(student: StudentDemoProfile): RecentLesson[] {
   }))
 }
 
+function buildPerformanceRecommendation(student: StudentDemoProfile): StudentRecommendation | null {
+  const lowestAccuracySession = student.sessions.reduce<StudentLearningSession | null>((lowest, session) => {
+    if (!lowest || session.gestureAccuracy < lowest.gestureAccuracy) return session
+    return lowest
+  }, null)
+  if (!lowestAccuracySession) return null
+
+  return {
+    title: lowestAccuracySession.lessonTitle + " නැවත පුහුණුව",
+    description: `මෙම වාර්තාගත සැසියේ නිවැරදිභාවය ${Math.round(lowestAccuracySession.gestureAccuracy)}%යි. සෙමින් නැවත උත්සාහ කර බලමු!`,
+  }
+}
+
+type PersonalizedLesson = {
+  id: string
+  title: string
+  artwork: LessonArtworkKind
+  targetCharacter: string
+  gestureAccuracy: number | null
+  mistakeRate: number | null
+  attemptCount: number | null
+  reason: string
+  status: string
+}
+
+function buildPersonalizedLesson(student: StudentDemoProfile): PersonalizedLesson {
+  const weakestSession = student.sessions.reduce<StudentLearningSession | null>((weakest, session) => {
+    if (!weakest || session.gestureAccuracy < weakest.gestureAccuracy) return session
+    return weakest
+  }, null)
+
+  if (!weakestSession) {
+    return {
+      id: "alphabet-a-prototype",
+      title: "අ අකුරේ සංඥාව ඉගෙනගනිමු!",
+      artwork: "single-hand",
+      targetCharacter: "අ",
+      gestureAccuracy: null,
+      mistakeRate: null,
+      attemptCount: null,
+      reason: "මෙය ආදර්ශන පාඩමකි. අකුර අනුව වෙන් කළ පුහුණු දත්ත තවම ලබාගත නොහැක.",
+      status: "ආදර්ශන පාඩම",
+    }
+  }
+
+  const accuracy = Math.round(weakestSession.gestureAccuracy)
+  return {
+    id: weakestSession.id,
+    title: "අ අකුරේ සංඥාව ඉගෙනගනිමු!",
+    artwork: "single-hand",
+    targetCharacter: "අ",
+    gestureAccuracy: weakestSession.gestureAccuracy,
+    mistakeRate: weakestSession.mistakeRate,
+    attemptCount: weakestSession.attemptCount,
+    reason: `ආදර්ශන දත්තවල අඩුම නිවැරදිතාව ${accuracy}%ක් ලෙස මෙම සැසියේ වාර්තා වී ඇත. වාර්තාවෙන් අකුර අනුව ප්‍රතිඵල නොපෙන්වන නිසා “අ” මෙහි ආදර්ශන ඉලක්කයයි.`,
+    status: accuracy < 60 ? "නැවත පුහුණු වෙමු" : "අමතර පුහුණුව",
+  }
+}
+
+type PracticeRewardState = {
+  totalXp: number
+  practicesByDate: Record<string, number>
+}
+
+function localDateKey(date = new Date()) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-")
+}
+
+function readPracticeRewards(studentId: string): PracticeRewardState {
+  const emptyRewards: PracticeRewardState = { totalXp: 0, practicesByDate: {} }
+  try {
+    const stored = window.localStorage.getItem("omnisign-practice-rewards-" + studentId)
+    if (!stored) return emptyRewards
+    const value: unknown = JSON.parse(stored)
+    if (typeof value !== "object" || value === null) return emptyRewards
+    const candidate = value as Partial<PracticeRewardState>
+    const validCounts = typeof candidate.practicesByDate === "object" && candidate.practicesByDate !== null
+      && Object.values(candidate.practicesByDate).every((count) => Number.isInteger(count) && count >= 0)
+    if (
+      !Number.isInteger(candidate.totalXp) ||
+      (candidate.totalXp ?? -1) < 0 ||
+      !validCounts
+    ) {
+      return emptyRewards
+    }
+    return candidate as PracticeRewardState
+  } catch {
+    return emptyRewards
+  }
+}
+
+function savePracticeRewards(studentId: string, rewards: PracticeRewardState) {
+  try {
+    window.localStorage.setItem("omnisign-practice-rewards-" + studentId, JSON.stringify(rewards))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function getLearningLevel(accuracy: number) {
+  if (accuracy >= 80) return "විශ්වාසයෙන් පුහුණු වෙනවා"
+  if (accuracy >= 60) return "ඉගෙනුම් ගමනේ"
+  return "පියවරෙන් පියවර ඉගෙන ගනිමු"
+}
+
+function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
+  const lesson = buildPersonalizedLesson(student)
+  const latestSession = student.sessions[student.sessions.length - 1]
+  const progress = latestSession ? Math.round(latestSession.learningProgress) : null
+
+  return (
+    <section className="my-lessons-page" aria-labelledby="my-lessons-page-title">
+      <header className="my-lessons-page-heading">
+        <img className="my-lessons-heading-icon" src={aiPredictionIcon} alt="" aria-hidden="true" />
+        <div className="my-lessons-heading-copy">
+          <h1 id="my-lessons-page-title">මගේ පාඩම්</h1>
+          <p>ඔයාගේ ඉගෙනුම් ප්‍රගතියට ගැළපෙන පාඩම්!</p>
+        </div>
+      </header>
+
+      <div className="my-lessons-dashboard-cards">
+        <article className="my-lessons-dashboard-card my-lessons-dashboard-card--progress">
+          <h2>මගේ ප්‍රගතිය</h2>
+          <div
+            className="my-lessons-progress-ring"
+            role="img"
+            aria-label={progress === null ? "ප්‍රගති දත්ත නොමැත" : `ආදර්ශන ඉගෙනුම් ප්‍රගතිය ${progress}%`}
+            style={{ background: `conic-gradient(#4f9cf5 ${progress ?? 0}%, rgba(255,255,255,.82) 0)` }}
+          >
+            <span>{lesson.targetCharacter}</span>
+          </div>
+          <strong className="my-lessons-card-value">{progress === null ? "—" : `${progress}%`}</strong>
+          <p>{progress === null ? "ප්‍රගති දත්ත නොමැත" : "ආදර්ශන ඉගෙනුම් ප්‍රගතිය"}</p>
+        </article>
+
+        <article className="my-lessons-dashboard-card my-lessons-dashboard-card--practice">
+          <h2>තව පුහුණු වෙමු</h2>
+          <span className="my-lessons-card-letter">{lesson.targetCharacter}</span>
+          <p>අකුර “අ” තව ටිකක් පුහුණු වෙමු!</p>
+          <span className="my-lessons-demo-label">ආදර්ශන ඉලක්කය</span>
+          <button type="button" className="my-lessons-card-button" disabled>
+            තව පුහුණු වෙමු
+          </button>
+        </article>
+
+        <article className="my-lessons-dashboard-card my-lessons-dashboard-card--goal">
+          <h2>අද ඉලක්කය</h2>
+          <span className="my-lessons-card-letter">{lesson.targetCharacter}</span>
+          <p>අකුර “අ” එක් වරක් පුහුණු වෙමු!</p>
+          <span className="my-lessons-goal-indicator" aria-hidden="true">
+            <span />
+          </span>
+          <button type="button" className="my-lessons-card-button" disabled>
+            ඉලක්කය සපුරමු
+          </button>
+        </article>
+      </div>
+
+      <aside className="my-lessons-tutor-message" aria-label="AI Tutor පණිවිඩය">
+        <img src={aiPredictionIcon} alt="" aria-hidden="true" />
+        <p>ඔයා හොඳින් ඉගෙනගන්නවා! තව ටිකක් පුහුණු වෙමු.</p>
+      </aside>
+    </section>
+  )
+}
+
+function StudentDashboardSidebar({
+  activeItem,
+  onNavigate,
+}: {
+  activeItem: SidebarIconName
+  onNavigate: (itemId: SidebarIconName) => void
+}) {
+  return (
+    <aside className="student-dashboard-sidebar" aria-label="Student dashboard sidebar">
+      <nav className="student-dashboard-navigation" aria-label="Student dashboard">
+        {sidebarItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(item.id)}
+            className={activeItem === item.id ? "student-dashboard-button is-active" : "student-dashboard-button"}
+            aria-current={activeItem === item.id ? "page" : undefined}
+          >
+            <span className="student-dashboard-button-icon">
+              <SidebarIcon name={item.icon} />
+            </span>
+            <span className="student-dashboard-button-label">{item.label}</span>
+          </button>
+        ))}
+      </nav>
+    </aside>
+  )
+}
+
+function StudentDashboardLoading() {
+  return (
+    <div className="student-dashboard-navigation-loading" aria-hidden="true">
+      <div className="student-dashboard-loading-track">
+        <div className="student-dashboard-loading-robot">
+          <img src={aiPredictionIcon} alt="" />
+          <span className="student-dashboard-loading-foot student-dashboard-loading-foot--left" />
+          <span className="student-dashboard-loading-foot student-dashboard-loading-foot--right" />
+          <span className="student-dashboard-loading-shadow" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function StudentDashboard({ studentId }: { studentId: string }) {
   const localStudent = getDemoStudentById(studentId)
   const [dashboard, setDashboard] = useState<StudentDashboardResponse | null>(null)
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading")
   const [retryCount, setRetryCount] = useState(0)
+  const [practiceRewards, setPracticeRewards] = useState(() => readPracticeRewards(studentId))
+  const [activeSidebarItem, setActiveSidebarItem] = useState<SidebarIconName>("home")
+  const [pendingSidebarItem, setPendingSidebarItem] = useState<SidebarIconName | null>(null)
+  const [navigationMinimumElapsed, setNavigationMinimumElapsed] = useState(false)
+  const navigationStartedAt = useRef<number | null>(null)
+  const pendingSidebarItemRef = useRef<SidebarIconName | null>(null)
+  const [activeActivity, setActiveActivity] = useState<PracticeActivity | null>(null)
+  const [practiceStarted, setPracticeStarted] = useState(false)
+  const [practiceCompleted, setPracticeCompleted] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useEffect(() => {
+    setPracticeRewards(readPracticeRewards(studentId))
+  }, [studentId])
 
   useEffect(() => {
     let active = true
     setLoadState("loading")
-    fetchStudentDashboard()
+    fetchStudentDashboard(studentId)
       .then((result) => {
         if (!active) return
         setDashboard(result)
         setLoadState("ready")
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (!active) return
-        const status = typeof error === "object" && error !== null && "status" in error
-          ? Number(error.status)
-          : undefined
-        if (status === 401) {
-          window.location.replace("/login")
-          return
-        }
         setLoadState("error")
       })
     return () => {
@@ -730,8 +1156,92 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
     }
   }, [studentId, retryCount])
 
-  function handleLogout() {
-    void signOutDemoStudent().finally(() => window.location.assign("/login"))
+  useEffect(() => {
+    if (pendingSidebarItem === null || navigationStartedAt.current === null) return
+
+    const remainingTime = Math.max(
+      0,
+      5000 - (Date.now() - navigationStartedAt.current),
+    )
+    const timeoutId = window.setTimeout(() => setNavigationMinimumElapsed(true), remainingTime)
+    return () => window.clearTimeout(timeoutId)
+  }, [pendingSidebarItem])
+
+  useEffect(() => {
+    if (pendingSidebarItem === null || !navigationMinimumElapsed || loadState === "loading") return
+    if (pendingSidebarItemRef.current !== pendingSidebarItem) return
+
+    setActiveSidebarItem(pendingSidebarItem)
+    pendingSidebarItemRef.current = null
+    navigationStartedAt.current = null
+    setPendingSidebarItem(null)
+    setNavigationMinimumElapsed(false)
+
+    if (pendingSidebarItem === "settings") {
+      setSettingsOpen(true)
+      return
+    }
+    if (pendingSidebarItem === "home" || pendingSidebarItem === "my-lessons") {
+      window.requestAnimationFrame(() => window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      }))
+      return
+    }
+
+    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons">, string> = {
+      lessons: "daily-learning-goal",
+      progress: "learning-progress-title",
+      recommendations: "recommended-lesson",
+      games: "recent-learning",
+    }
+    window.requestAnimationFrame(() => {
+      document.getElementById(targetIds[pendingSidebarItem])?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      })
+    })
+  }, [loadState, navigationMinimumElapsed, pendingSidebarItem])
+
+  const showNavigationLoading = loadState === "loading" || pendingSidebarItem !== null
+
+  useEffect(() => {
+    if (!showNavigationLoading) return
+    const previousBodyOverflow = document.body.style.overflow
+    const previousRootOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = "hidden"
+    document.documentElement.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previousBodyOverflow
+      document.documentElement.style.overflow = previousRootOverflow
+    }
+  }, [showNavigationLoading])
+
+  useEffect(() => {
+    if (!activeActivity && !settingsOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setActiveActivity(null)
+        setSettingsOpen(false)
+        setPracticeStarted(false)
+        setPracticeCompleted(false)
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [activeActivity, settingsOpen])
+
+  function navigateToSection(itemId: SidebarIconName) {
+    if (pendingSidebarItemRef.current !== null) return
+    if (itemId === activeSidebarItem) {
+      if (itemId === "settings" && !settingsOpen) setSettingsOpen(true)
+      return
+    }
+
+    pendingSidebarItemRef.current = itemId
+    navigationStartedAt.current = Date.now()
+    setNavigationMinimumElapsed(false)
+    setPendingSidebarItem(itemId)
   }
 
   if (!localStudent) return null
@@ -743,18 +1253,30 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
           studentProfile
           studentDisplayName={localStudent.displayName}
           studentGrade={localStudent.grade}
-          onStudentLogout={handleLogout}
         />
-        <main className="student-dashboard-api-state">
-          <div role={loadState === "error" ? "alert" : "status"}>
-            <p>{loadState === "error" ? "\u0daf\u0dad\u0dca\u0dad\u0020\u0dbd\u0db6\u0dcf\u0d9c\u0dd0\u0db1\u0dd3\u0db8\u0da7\u0020\u0db1\u0ddc\u0dc4\u0dd0\u0d9a\u0dd2\u0020\u0dc0\u0dd2\u0dba\u002e" : "\u0daf\u0dad\u0dca\u0dad\u0020\u0dbd\u0db6\u0dcf\u0d9c\u0db1\u0dd2\u0db1\u0dca\u002e\u002e\u002e"}</p>
-            {loadState === "error" && (
-              <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
-                {"\u0db1\u0dd0\u0dc0\u0dad\u0020\u0d8b\u0dad\u0dca\u0dc3\u0dcf\u0dc4\u0020\u0d9a\u0dbb\u0db1\u0dca\u0db1"}
-              </button>
-            )}
-          </div>
-        </main>
+        <div className={activeSidebarItem === "my-lessons" ? "student-dashboard student-dashboard--my-lessons" : "student-dashboard"}>
+          <StudentDashboardSidebar activeItem={activeSidebarItem} onNavigate={navigateToSection} />
+          <main
+            className={activeSidebarItem === "my-lessons"
+              ? "student-dashboard-content my-lessons-content"
+              : "student-dashboard-content"}
+            id="student-dashboard-top"
+          >
+            {activeSidebarItem === "my-lessons" && loadState === "error" ? (
+              <MyLessonsPage student={localStudent} />
+            ) : loadState === "error" ? (
+              <div className="student-dashboard-api-state">
+                <div role="alert">
+                  <p>{"\u0daf\u0dad\u0dca\u0dad\u0020\u0dbd\u0db6\u0dcf\u0d9c\u0dd0\u0db1\u0dd3\u0db8\u0da7\u0020\u0db1\u0ddc\u0dc4\u0dd0\u0d9a\u0dd2\u0020\u0dc0\u0dd2\u0dba\u002e"}</p>
+                  <button type="button" onClick={() => setRetryCount((count) => count + 1)}>
+                    {"\u0db1\u0dd0\u0dc0\u0dad\u0020\u0d8b\u0dad\u0dca\u0dc3\u0dcf\u0dc4\u0020\u0d9a\u0dbb\u0db1\u0dca\u0db1"}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </main>
+        </div>
+        {showNavigationLoading && <StudentDashboardLoading />}
       </>
     )
   }
@@ -764,6 +1286,30 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
   const learningProgressData = buildLearningProgressData(student)
   const eyeGazeMetrics = buildEyeGazeMetrics(student)
   const recentLessons = buildRecentLessons(student)
+  const recommendation = buildPerformanceRecommendation(student)
+  const averageGestureAccuracy = average(student.sessions.map((session) => session.gestureAccuracy))
+  const todayPracticeCount = practiceRewards.practicesByDate[localDateKey()] ?? 0
+  const dailyPracticeGoal = 5
+
+  function openPractice(activity: PracticeActivity) {
+    setActiveActivity(activity)
+    setPracticeStarted(false)
+    setPracticeCompleted(false)
+  }
+
+  function completePractice() {
+    const today = localDateKey()
+    const nextRewards: PracticeRewardState = {
+      totalXp: practiceRewards.totalXp + 10,
+      practicesByDate: {
+        ...practiceRewards.practicesByDate,
+        [today]: (practiceRewards.practicesByDate[today] ?? 0) + 1,
+      },
+    }
+    setPracticeRewards(nextRewards)
+    savePracticeRewards(studentId, nextRewards)
+    setPracticeCompleted(true)
+  }
 
   return (
     <>
@@ -771,36 +1317,53 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
         studentProfile
         studentDisplayName={student.displayName}
         studentGrade={student.grade}
-        onStudentLogout={handleLogout}
       />
-      <div className="student-dashboard">
-        <aside className="student-dashboard-sidebar" aria-label="Student dashboard sidebar">
-          <nav className="student-dashboard-navigation" aria-label="Student dashboard">
-            {sidebarItems.map((item) => {
-              const isActive = item.id === "home"
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={isActive ? "student-dashboard-button is-active" : "student-dashboard-button"}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  <span className="student-dashboard-button-icon">
-                    <SidebarIcon name={item.icon} />
-                  </span>
-                  <span className="student-dashboard-button-label">{item.label}</span>
-                </button>
-              )
-            })}
-          </nav>
-        </aside>
-        <main className="student-dashboard-content">
-          <img
-            className="student-dashboard-image"
-            src={studentDashboardImage}
-            alt="OmniSign SL student dashboard illustration"
-          />
+      <div className={activeSidebarItem === "my-lessons" ? "student-dashboard student-dashboard--my-lessons" : "student-dashboard"}>
+        <StudentDashboardSidebar activeItem={activeSidebarItem} onNavigate={navigateToSection} />
+        <main className={activeSidebarItem === "my-lessons" ? "student-dashboard-content my-lessons-content" : "student-dashboard-content"} id="student-dashboard-top">
+          {activeSidebarItem === "my-lessons" ? (
+            <MyLessonsPage student={student} />
+          ) : (
+            <>
+          <section className="student-dashboard-banner" aria-labelledby="student-dashboard-greeting">
+            <img
+              className="student-dashboard-image"
+              src={studentDashboardImage}
+              alt=""
+              aria-hidden="true"
+            />
+            <div className="student-dashboard-banner-copy">
+              <h1 id="student-dashboard-greeting">ආයුබෝවන්, {student.displayName}!</h1>
+              <p className="student-dashboard-banner-level">
+                {student.grade} · {getLearningLevel(averageGestureAccuracy)}
+              </p>
+            </div>
+          </section>
+          <section className="daily-learning-goal" id="daily-learning-goal" aria-labelledby="daily-learning-goal-title">
+            <div className="daily-learning-goal-copy">
+              <span className="daily-learning-goal-kicker">අදට පුංචි ඉලක්කයක්</span>
+              <h2 id="daily-learning-goal-title">අද පුහුණු වාර 5ක් කරමු!</h2>
+              <p>{todayPracticeCount >= dailyPracticeGoal
+                ? "අද ඉලක්කය සම්පූර්ණයි! නියමයි, ඔයා උත්සාහ කළා."
+                : "එක පියවරක් බැගින් යමු. පුහුණු කළ සෑම පාඩමක්ම මෙහි සටහන් කරන්න."}</p>
+            </div>
+            <div className="daily-learning-goal-progress">
+              <div className="daily-learning-goal-count">
+                <strong>{Math.min(todayPracticeCount, dailyPracticeGoal)}</strong>
+                <span>/ {dailyPracticeGoal} පුහුණු වාර</span>
+              </div>
+              <div
+                className="daily-learning-goal-track"
+                role="progressbar"
+                aria-label="අද පුහුණු ඉලක්කය"
+                aria-valuemin={0}
+                aria-valuemax={dailyPracticeGoal}
+                aria-valuenow={Math.min(todayPracticeCount, dailyPracticeGoal)}
+              >
+                <span style={{ width: Math.min((todayPracticeCount / dailyPracticeGoal) * 100, 100) + "%" }} />
+              </div>
+            </div>
+          </section>
           <section className="student-dashboard-summary-grid" aria-label="Student learning summary">
             {summaryCards.map((card) => (
               <article className="student-summary-card" key={card.id}>
@@ -816,6 +1379,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
                     <h2 className="student-summary-card-title">{card.title}</h2>
                     <p className="student-summary-card-subtitle">{card.subtitle}</p>
                     <strong className="student-summary-card-value">{card.value}</strong>
+                    <span className="student-summary-card-description">{card.description}</span>
                   </div>
                 </div>
                 <div
@@ -837,14 +1401,105 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
           </section>
           <div className="student-dashboard-analytics-row">
             <LearningProgressChart data={learningProgressData} prediction={dashboard.prediction} />
-            <EyeGazeAnalytics metrics={eyeGazeMetrics} />
+            <EyeGazeAnalytics
+              metrics={eyeGazeMetrics}
+            />
           </div>
           <div className="student-dashboard-bottom-row">
-            <RecentLearningActivity lessons={recentLessons} />
-            <RecommendedLearningActivity recommendation={student.recommendation} />
+            <RecentLearningActivity lessons={recentLessons} onSelectLesson={(lesson) => openPractice({
+              id: lesson.id,
+              title: lesson.title,
+              description: "මෙම වාර්තාගත පාඩම නැවත පුහුණු කර බලන්න.",
+              artwork: lesson.artwork,
+              lesson,
+            })} />
+            <RecommendedLearningActivity
+              recommendation={recommendation}
+              onStart={() => {
+                if (!recommendation) return
+                openPractice({
+                  id: "recommended-" + student.studentId,
+                  title: recommendation.title,
+                  description: recommendation.description,
+                  artwork: "paired-hands",
+                })
+              }}
+            />
           </div>
+            </>
+          )}
         </main>
       </div>
+      {showNavigationLoading && <StudentDashboardLoading />}
+      {activeActivity && (
+        <div className="student-dashboard-dialog-backdrop">
+          <section
+            className="student-dashboard-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="practice-dialog-title"
+          >
+            <button
+              className="student-dashboard-dialog-close"
+              type="button"
+              onClick={() => { setActiveActivity(null); setPracticeStarted(false); setPracticeCompleted(false) }}
+              aria-label="කවුළුව වසන්න"
+              autoFocus
+            >
+              ×
+            </button>
+            <span className="student-dashboard-dialog-art">
+              <LessonIllustration kind={activeActivity.artwork} />
+            </span>
+            <p className="student-dashboard-dialog-kicker">
+              {activeActivity.lesson ? "වාර්තාගත පාඩම" : "ආදර්ශන නිර්දේශය"}
+            </p>
+            <h2 id="practice-dialog-title">{activeActivity.title}</h2>
+            <p className="student-dashboard-dialog-description">{activeActivity.description}</p>
+            {activeActivity.lesson && (
+              <div className="student-dashboard-dialog-stats">
+                <span>සම්පූර්ණ කිරීම <strong>{activeActivity.lesson.completion}</strong></span>
+                <span>වාර්තාගත උත්සාහ <strong>{activeActivity.lesson.attemptCount}</strong></span>
+                <span>දෝෂ ප්‍රතිශතය <strong>{activeActivity.lesson.mistakeRate}%</strong></span>
+              </div>
+            )}
+            {practiceCompleted ? (
+              <div className="practice-completion-message" role="status">
+                <strong>නියමයි! ඔයා උත්සාහ කළා! ✨</strong>
+                <span>+10 XP · පුහුණුව ඔයාගේ මෙම උපකරණයේ සටහන් කළා.</span>
+              </div>
+            ) : practiceStarted ? (
+              <div className="practice-instructions">
+                <p>1. අත් දෙක සූදානම් කරගන්න.</p>
+                <p>2. පාඩමේ සංඥාව සෙමින් නැවත කරන්න.</p>
+                <p>3. සූදානම් නම්, පුහුණුව සම්පූර්ණ කළ බව සටහන් කරන්න.</p>
+                <p className="practice-hardware-note">මෙය තනිව කරන පුහුණුවකි. කැමරා, Eye-Gaze හෝ Smart Glove පරීක්ෂාවක් නොවේ.</p>
+              </div>
+            ) : null}
+            {!practiceCompleted && (
+              <button
+                className="recommended-lesson-button student-dashboard-dialog-action"
+                type="button"
+                onClick={practiceStarted ? completePractice : () => setPracticeStarted(true)}
+              >
+                <span>{practiceStarted ? "මම පුහුණුව කළා (+10 XP)" : "පුහුණුව ආරම්භ කරන්න"}</span>
+                <ActivitySectionIcon name={practiceStarted ? "star" : "arrow"} />
+              </button>
+            )}
+          </section>
+        </div>
+      )}
+      {settingsOpen && (
+        <div className="student-dashboard-dialog-backdrop">
+          <section className="student-dashboard-dialog student-dashboard-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="student-settings-title">
+            <button className="student-dashboard-dialog-close" type="button" onClick={() => setSettingsOpen(false)} aria-label="කවුළුව වසන්න" autoFocus>×</button>
+            <span className="student-dashboard-dialog-kicker">OmniSign SL</span>
+            <h2 id="student-settings-title">සැකසුම්</h2>
+            <p className="student-dashboard-dialog-description">භාෂාව වෙනස් කිරීම ඉහළ මෙනුවෙන් කළ හැකිය. පුහුණු XP සහ ඉලක්ක ඔබගේ මෙම උපකරණයේ පමණක් සුරැකේ; ගිණුම් සමමුහුර්තකරණය තවම සම්බන්ධ කර නැත.</p>
+            <button className="recommended-lesson-button student-dashboard-dialog-action" type="button" onClick={() => setSettingsOpen(false)}>හරි</button>
+          </section>
+        </div>
+      )}
     </>
   )
 }

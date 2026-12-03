@@ -9,7 +9,6 @@ const navigationText = {
   grade: "3 \u0dc1\u0dca\u200d\u0dbb\u0dda\u0dab\u0dd2\u0dba",
   profile: "මගේ පැතිකඩ",
   settings: "සැකසුම්",
-  logout: "ඉවත් වන්න",
 }
 
 type SiteNavbarProps = {
@@ -17,7 +16,6 @@ type SiteNavbarProps = {
   teacherProfile?: boolean
   studentDisplayName?: string
   studentGrade?: string
-  onStudentLogout?: () => void
 }
 
 export default function SiteNavbar({
@@ -25,7 +23,6 @@ export default function SiteNavbar({
   teacherProfile = false,
   studentDisplayName,
   studentGrade,
-  onStudentLogout,
 }: SiteNavbarProps) {
   const isProfileNavbar = studentProfile || teacherProfile
   const [isStudentMenuOpen, setStudentMenuOpen] = useState(false)
@@ -112,16 +109,6 @@ export default function SiteNavbar({
                 <div className="student-profile-menu" id="student-profile-menu" role="menu">
                   <button type="button" role="menuitem" onClick={() => setStudentMenuOpen(false)}>{teacherProfile ? "ගුරු පැතිකඩ" : navigationText.profile}</button>
                   <button type="button" role="menuitem" onClick={() => setStudentMenuOpen(false)}>{teacherProfile ? "සැකසුම්" : navigationText.settings}</button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setStudentMenuOpen(false)
-                      onStudentLogout?.()
-                    }}
-                  >
-                    {teacherProfile ? "ඉවත් වන්න" : navigationText.logout}
-                  </button>
                 </div>
               )}
             </div>
@@ -189,7 +176,6 @@ export default function SiteNavbar({
                   EN
                 </button>
               </div>
-
               <a className="home-login-button" href="/login" onClick={() => setHomeMenuOpen(false)}>
                 <span>{homeLabels.login}</span>
               </a>

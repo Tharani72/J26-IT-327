@@ -3,7 +3,6 @@ import "./TeacherDashboard.css"
 import TeacherStudentList from "./TeacherStudentList"
 import teacherWelcomeIllustration from "../../../Images/teacher-smart-glove-classroom.png"
 import { getDemoStudentById, type StudentDemoProfile, type StudentLearningSession } from "../studentDemoData"
-import { signOutCurrentSession } from "../../../services/authService"
 
 type TeacherNavigationId = "dashboard" | "students" | "lessons" | "progress" | "attention" | "reports" | "settings"
 
@@ -316,13 +315,9 @@ function TeacherDashboardHome() {
 export default function TeacherDashboard() {
   const isStudentsPage = window.location.pathname === "/teacher-dashboard/students"
 
-  function handleLogout() {
-    void signOutCurrentSession().finally(() => window.location.replace("/login"))
-  }
-
   return (
     <>
-      <SiteNavbar teacherProfile onStudentLogout={handleLogout} />
+      <SiteNavbar teacherProfile />
       <div className="teacher-dashboard">
         <aside className="teacher-dashboard-sidebar" aria-label="ගුරු උපකරණ පුවරුව">
           <nav className="teacher-dashboard-navigation" aria-label="ගුරු උපකරණ පුවරුව">
