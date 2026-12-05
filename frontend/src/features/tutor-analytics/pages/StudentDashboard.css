@@ -1459,6 +1459,36 @@
   backdrop-filter: blur(1px);
 }
 
+.student-dashboard-navigation-loading--content {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+
+.student-dashboard-navigation-loading--content .student-dashboard-loading-track {
+  width: 84px;
+}
+
+.student-dashboard-loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+}
+
+.student-dashboard-loading-message {
+  max-width: min(420px, 88vw);
+  margin: 8px 0 0;
+  color: #244878;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .student-dashboard-loading-track {
   position: relative;
   width: min(320px, 84vw);
@@ -2331,7 +2361,7 @@
   background-color: #f3f8ff;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28)),
-    url("./Images/Background.png");
+    url("../Images/Background.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -2573,6 +2603,66 @@
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   font-size: 10px;
   line-height: 1.6;
+}
+
+.my-lesson-practice {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e1e9fa;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.my-lesson-practice h3 {
+  margin: 0 0 10px;
+  color: #264a87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.my-lesson-practice-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.my-lesson-practice-choice {
+  display: grid;
+  min-width: 46px;
+  min-height: 44px;
+  place-items: center;
+  padding: 4px 12px;
+  border: 2px solid #d5e4ff;
+  border-radius: 12px;
+  background: #f3f7ff;
+  color: #244878;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.my-lesson-practice-choice:hover {
+  transform: translateY(-2px);
+  border-color: #83aaff;
+}
+
+.my-lesson-practice-choice--selected {
+  border-color: #3478ff;
+  background: #3478ff;
+  color: #fff;
+}
+
+.my-lesson-practice-feedback {
+  margin: 9px 0 0;
+  color: #28664d;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .my-lesson-start-button.my-lesson-open-button {
@@ -3127,6 +3217,7 @@
 }
 
 .student-dashboard-content.my-lessons-content {
+  position: relative;
   height: 100%;
   min-height: 0;
   max-height: 100%;
@@ -3142,6 +3233,538 @@
   flex-direction: column;
   padding: 0;
   overflow: hidden;
+}
+
+.my-lessons-page--lesson {
+  min-width: 0;
+  gap: clamp(4px, 0.8vh, 8px);
+  overflow: hidden;
+}
+
+.my-lessons-page--lesson .my-lessons-page-heading {
+  min-height: 0;
+  gap: 10px;
+  margin: 0;
+}
+
+.my-lessons-page--lesson .my-lessons-heading-icon {
+  flex-basis: clamp(42px, 6vh, 58px);
+  width: clamp(42px, 6vh, 58px);
+  height: clamp(42px, 6vh, 58px);
+}
+
+.my-lessons-page--lesson .my-lessons-page-heading h1 {
+  font-size: clamp(18px, 1.8vw, 24px);
+  line-height: 1.25;
+}
+
+.my-lessons-page--lesson .my-lessons-page-heading p {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.my-lessons-page--lesson .my-lesson-feature {
+  min-width: 0;
+  flex: 1 1 0;
+  max-height: min(72vh, 580px);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(8px, 1.4vw, 18px);
+  margin: auto 0;
+  padding: clamp(8px, 1.2vh, 12px);
+  overflow: hidden;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-content {
+  min-width: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: clamp(2px, 0.45vh, 5px);
+  padding: 0;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-art {
+  min-height: 0;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-character {
+  top: 50%;
+  width: clamp(72px, 10vh, 112px);
+  height: clamp(72px, 10vh, 112px);
+  transform: translate(-50%, -50%);
+  font-size: clamp(48px, 7vh, 70px);
+}
+
+.my-lessons-page--lesson .my-lesson-feature-hand {
+  bottom: 7%;
+  height: 32%;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-hand .lesson-illustration-svg {
+  width: min(100%, 180px);
+  max-height: 100%;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-spark {
+  font-size: 20px;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-spark--one {
+  top: 8%;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-spark--two {
+  top: 18%;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-art-label {
+  right: 6px;
+  bottom: 5px;
+  max-width: calc(100% - 12px);
+  padding: 3px 6px;
+  font-size: 9px;
+  text-align: center;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-labels {
+  gap: 4px;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-labels .my-lesson-status {
+  padding: 3px 7px;
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-kicker {
+  margin: 1px 0 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-content h2 {
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.3;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-explanation {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.my-lessons-page--lesson .my-lesson-demo-metric {
+  gap: 6px;
+  margin-top: 1px;
+  padding: 4px 7px;
+  border-radius: 9px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.my-lessons-page--lesson .my-lesson-demo-metric strong {
+  font-size: 15px;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-steps {
+  margin-top: 1px;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-steps h3,
+.my-lessons-page--lesson .my-lesson-practice h3 {
+  margin: 0 0 3px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.my-lessons-page--lesson .my-lesson-feature-steps ol {
+  gap: 1px;
+  padding-inline-start: 17px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.my-lessons-page--lesson .my-lesson-practice {
+  box-sizing: border-box;
+  margin-top: 1px;
+  padding: 5px 7px;
+  border-radius: 9px;
+}
+
+.my-lessons-page--lesson .my-lesson-practice-choices {
+  gap: 5px;
+}
+
+.my-lessons-page--lesson .my-lesson-practice-choice {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+.my-lessons-page--lesson .my-lesson-practice-feedback {
+  margin-top: 3px;
+  font-size: 9px;
+}
+
+.my-lessons-page--lesson .my-lesson-demo-note {
+  margin: 1px 0 0;
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.my-lessons-page--lesson .my-lesson-start-button.my-lesson-open-button {
+  min-height: 36px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
+.my-lesson-learning-layout {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(7px, 1vw, 13px);
+  align-items: stretch;
+  max-height: min(65vh, 500px);
+  margin-block: auto;
+}
+
+.my-lesson-assistant,
+.my-lesson-video-section,
+.my-lesson-information {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid rgba(201, 216, 248, 0.8);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(49, 79, 128, 0.1);
+}
+
+.my-lesson-assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(8px, 1.1vw, 14px);
+  background: linear-gradient(155deg, #f1f8ff, #f4f0ff);
+}
+
+.my-lesson-assistant-art {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 0;
+  place-items: center;
+}
+
+.my-lesson-assistant-art img {
+  display: block;
+  width: min(100%, 250px);
+  max-height: min(31vh, 260px);
+  object-fit: contain;
+}
+
+.my-lesson-assistant-message {
+  flex: 0 0 auto;
+  padding: 9px 10px;
+  border: 1px solid #dfe9ff;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.my-lesson-assistant-message > span {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: #6b60bd;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.my-lesson-assistant-message p {
+  margin: 0;
+  color: #405679;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.my-lesson-video-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: clamp(8px, 1vw, 13px);
+  background: linear-gradient(150deg, #f7fbff, #f3f0ff);
+}
+
+.my-lesson-video-heading {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.my-lesson-video-letter {
+  display: grid;
+  width: clamp(38px, 5vh, 48px);
+  height: clamp(38px, 5vh, 48px);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #e1f3ff, #eae2ff);
+  box-shadow: 0 3px 10px rgba(91, 110, 178, 0.14);
+  color: #315995;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.my-lesson-video-heading > div {
+  min-width: 0;
+}
+
+.my-lesson-video-heading > div > span {
+  color: #727e9e;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 9px;
+}
+
+.my-lesson-video-heading h2 {
+  margin: 1px 0 0;
+  color: #264a87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(12px, 1.15vw, 15px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.my-lesson-video-frame {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #cbd9f3;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 30%, #fff 0, #edf5ff 55%, #e8e8fb 100%);
+}
+
+.my-lesson-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #182b4d;
+}
+
+.my-lesson-video-placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  color: #58709b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  text-align: center;
+}
+
+.my-lesson-video-play-mark {
+  display: grid;
+  width: clamp(36px, 5vh, 48px);
+  height: clamp(36px, 5vh, 48px);
+  place-items: center;
+  padding-left: 3px;
+  border: 1px solid #d8dff8;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: #786dc9;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(76, 91, 157, 0.13);
+}
+
+.my-lesson-video-placeholder strong {
+  color: #315995;
+  font-size: clamp(32px, 7vh, 58px);
+  line-height: 1;
+}
+
+.my-lesson-video-placeholder > span:not(.my-lesson-video-play-mark) {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.my-lesson-video-placeholder small {
+  font-size: 9px;
+}
+
+.my-lesson-video-controls {
+  display: flex;
+  min-height: 30px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.my-lesson-video-controls button {
+  min-height: 29px;
+  padding: 4px 10px;
+  border: 1px solid #cbd9f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #405b8a;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-lesson-video-controls button:not(:disabled):hover {
+  border-color: #9eabec;
+  background: #f0efff;
+}
+
+.my-lesson-video-controls button:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.my-lesson-video-note {
+  flex: 0 0 auto;
+  margin: -3px 0 0;
+  color: #77819b;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 8px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.my-lesson-video-note--error {
+  color: #b94b5a;
+}
+
+.my-lesson-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(8px, 1vw, 13px);
+  overflow: hidden;
+  background: linear-gradient(155deg, #fff, #f7f5ff);
+}
+
+.my-lesson-information-heading {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.my-lesson-information-heading h2 {
+  margin: 0;
+  color: #264a87;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.my-lesson-sign-image-wrap {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  place-items: center;
+  overflow: hidden;
+}
+
+.my-lesson-sign-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.my-lesson-learning-steps {
+  display: grid;
+  min-width: 0;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-lesson-learning-step {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 45px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  align-content: center;
+  padding: 5px 8px;
+  border: 1px solid #e1e7f6;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.my-lesson-learning-step--active {
+  border-color: #bdc9f3;
+  background: linear-gradient(120deg, #eef7ff, #f2efff);
+  box-shadow: 0 3px 10px rgba(83, 102, 166, 0.08);
+}
+
+.my-lesson-step-icon {
+  grid-row: 1 / 3;
+  align-self: center;
+  font-size: 17px;
+}
+
+.my-lesson-step-number {
+  color: #8a93a9;
+  font: 700 8px Arial, sans-serif;
+  line-height: 1;
+}
+
+.my-lesson-step-label {
+  min-width: 0;
+  color: #526687;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.my-lesson-learning-step--active .my-lesson-step-number,
+.my-lesson-learning-step--active .my-lesson-step-label {
+  color: #315995;
+}
+
+.my-lesson-step-connector {
+  position: absolute;
+  top: 50%;
+  right: -9px;
+  z-index: 1;
+  width: 9px;
+  height: 2px;
+  background: #cbd5ed;
 }
 
 .my-lessons-page-heading {
@@ -3260,6 +3883,18 @@
     border-radius: 18px;
   }
 
+  .my-lessons-page--lesson .my-lesson-feature {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 7px;
+    padding: 7px;
+    border-radius: 14px;
+  }
+
+  .my-lessons-page--lesson .my-lesson-feature-content {
+    gap: 2px;
+  }
+
   .my-lesson-feature-art {
     min-height: 0;
     border-radius: 14px;
@@ -3347,15 +3982,27 @@
 }
 
 .my-lessons-dashboard-card--progress {
-  background: linear-gradient(145deg, #dff3ff, #cce8ff);
+  background-color: #dff3ff;
+  background-image: url("../Images/Card 1.jpeg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .my-lessons-dashboard-card--practice {
-  background: linear-gradient(145deg, #e1f8ed, #c9efdc);
+  background-color: #e1f8ed;
+  background-image: url("../Images/Card 2.jpeg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .my-lessons-dashboard-card--goal {
-  background: linear-gradient(145deg, #fff5d5, #ffebae);
+  background-color: #fff5d5;
+  background-image: url("../Images/Card 3.jpeg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .my-lessons-dashboard-card h2 {
@@ -3365,6 +4012,7 @@
   font-size: clamp(14px, 1.5vw, 19px);
   font-weight: 800;
   line-height: 1.45;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 .my-lessons-progress-ring {
@@ -3409,8 +4057,10 @@
   color: #49627c;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   font-size: clamp(11px, 1.1vw, 14px);
+  font-weight: 700;
   line-height: 1.55;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 .my-lessons-card-letter {
@@ -3438,6 +4088,7 @@
   color: #61758b;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   font-size: 10px;
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -3509,12 +4160,46 @@
 }
 
 .my-lessons-tutor-message p {
+  min-width: 0;
+  flex: 1 1 auto;
   margin: 0;
   color: #31537d;
   font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
   font-size: clamp(12px, 1.2vw, 15px);
   font-weight: 700;
   line-height: 1.5;
+}
+
+.my-lessons-open-lesson-button {
+  display: inline-flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffbd59, #ff806b 58%, #e968a8);
+  box-shadow: 0 4px 11px rgba(205, 91, 107, 0.22);
+  color: #fff;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(10px, 1vw, 13px);
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.my-lessons-open-lesson-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(205, 91, 107, 0.3);
+}
+
+.my-lessons-open-lesson-button:focus-visible,
+.my-lesson-practice-choice:focus-visible {
+  outline: 3px solid rgba(52, 120, 255, 0.45);
+  outline-offset: 3px;
 }
 
 @media (max-width: 720px) {
@@ -3596,6 +4281,26 @@
 
   .my-lessons-tutor-message p {
     font-size: clamp(10px, 3vw, 12px);
+  }
+
+  .my-lessons-open-lesson-button {
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: clamp(9px, 2.4vw, 11px);
+  }
+
+  .my-lessons-page--lesson .my-lesson-feature {
+    grid-template-rows: auto auto;
+  }
+
+  .my-lessons-page--lesson .my-lesson-feature-art {
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .my-lessons-page--lesson .my-lesson-feature-content {
+    align-items: stretch;
+    text-align: left;
   }
 }
 

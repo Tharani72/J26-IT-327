@@ -7,9 +7,12 @@ import {
   type StudentLearningSession,
   type StudentRecommendation,
 } from "../studentDemoData"
-import eyeGazeBannerImage from "./Images/Banner.png"
-import aiPredictionIcon from "./Images/AI Icon.png"
-import studentDashboardImage from "./Images/StudentDashboard.png"
+import signAUrl from "../Videos/Sign අ .mp4"
+import signAImage from "../Images/Sign අ .png"
+import eyeGazeBannerImage from "../Images/Banner.png"
+import aiPredictionIcon from "../Images/AI Icon.png"
+import aiRobotImage from "../Images/AI robot 1.png"
+import studentDashboardImage from "../Images/StudentDashboard.png"
 import "./StudentDashboard.css"
 
 type SidebarIconName =
@@ -928,6 +931,14 @@ type PersonalizedLesson = {
   status: string
 }
 
+const approvedSignVideoUrls: Partial<Record<string, string>> = {
+  "අ": signAUrl,
+}
+
+const signImagesByCharacter: Partial<Record<string, string>> = {
+  "අ": signAImage,
+}
+
 function buildPersonalizedLesson(student: StudentDemoProfile): PersonalizedLesson {
   const weakestSession = student.sessions.reduce<StudentLearningSession | null>((weakest, session) => {
     if (!weakest || session.gestureAccuracy < weakest.gestureAccuracy) return session
@@ -1015,15 +1026,205 @@ function getLearningLevel(accuracy: number) {
 
 function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
   const lesson = buildPersonalizedLesson(student)
+  const signVideoUrl = approvedSignVideoUrls[lesson.targetCharacter] ?? null
+  const signImageUrl = signImagesByCharacter[lesson.targetCharacter] ?? null
   const latestSession = student.sessions[student.sessions.length - 1]
   const progress = latestSession ? Math.round(latestSession.learningProgress) : null
+  const [lessonView, setLessonView] = useState<"overview" | "loading" | "lesson">("overview")
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false)
+  const [isSlowMotion, setIsSlowMotion] = useState(false)
+  const [videoError, setVideoError] = useState(false)
+  const videoElementRef = useRef<HTMLVideoElement>(null)
+  const videoFrameRef = useRef<HTMLDivElement>(null)
+  const learningSteps = [
+    { icon: "🔤", label: "අකුර හඳුනාගනිමු" },
+    { icon: "▶️", label: "සංඥාව වීඩියෝවෙන් බලමු" },
+    { icon: "🤲", label: "වීඩියෝව සමඟ පුහුණු වෙමු" },
+    { icon: "⭐", label: "මතකයෙන් සංඥාව කරමු" },
+  ]
+
+  function toggleSignVideo() {
+    const video = videoElementRef.current
+    if (!video) return
+    if (video.paused) {
+      void video.play().catch(() => setVideoError(true))
+    } else {
+      video.pause()
+    }
+  }
+
+  function replaySignVideo() {
+    const video = videoElementRef.current
+    if (!video) return
+    video.currentTime = 0
+    void video.play().catch(() => setVideoError(true))
+  }
+
+  function toggleSlowMotion() {
+    const video = videoElementRef.current
+    if (!video) return
+    const nextSlowMotion = !isSlowMotion
+    video.playbackRate = nextSlowMotion ? 0.5 : 1
+    setIsSlowMotion(nextSlowMotion)
+  }
+
+  function openVideoFullscreen() {
+    const frame = videoFrameRef.current
+    if (frame && document.fullscreenEnabled) void frame.requestFullscreen()
+  }
+
+  useEffect(() => {
+    setLessonView("overview")
+    setIsVideoPlaying(false)
+    setIsSlowMotion(false)
+    setVideoError(false)
+  }, [student.studentId])
+
+  useEffect(() => {
+    if (lessonView !== "loading") return
+    const timeoutId = window.setTimeout(() => setLessonView("lesson"), 5000)
+    return () => window.clearTimeout(timeoutId)
+  }, [lessonView])
+
+  if (lessonView === "loading") {
+    return <StudentDashboardLoading message="ඔයාට ගැළපෙන පාඩම සූදානම් කරනවා..." />
+  }
+
+  if (lessonView === "lesson") {
+    return (
+      <section className="my-lessons-page my-lessons-page--lesson" aria-labelledby="my-lessons-page-title">
+        <header className="my-lessons-page-heading">
+          <img className="my-lessons-heading-icon" src={aiPredictionIcon} alt="" aria-hidden="true" />
+          <div className="my-lessons-heading-copy">
+            <h1 id="my-lessons-page-title">මගේ පාඩම</h1>
+            <p>{student.displayName}ගේ ඉගෙනුම් ප්‍රගතිය අනුව තෝරාගත් ආදර්ශන පාඩම</p>
+          </div>
+        </header>
+
+        <div className="my-lesson-learning-layout">
+          <aside className="my-lesson-assistant" aria-label="AI සහායක">
+            <div className="my-lesson-assistant-art">
+              <img src={aiRobotImage} alt="OmniSign AI රොබෝ සහායක" />
+            </div>
+            <div className="my-lesson-assistant-message">
+              <span>AI සහායක</span>
+              <p>ආයුබෝවන්! අද අපි {lesson.targetCharacter} අකුරේ සංඥාව ඉගෙනගනිමු. වීඩියෝව හොඳින් බලන්න.</p>
+            </div>
+          </aside>
+
+          <section className="my-lesson-video-section" aria-labelledby="my-lesson-video-title">
+            <header className="my-lesson-video-heading">
+              <span className="my-lesson-video-letter">{lesson.targetCharacter}</span>
+              <div>
+                <span>අද ඉගෙනගන්නා අකුර</span>
+                <h2 id="my-lesson-video-title">{lesson.title}</h2>
+              </div>
+            </header>
+            <div className="my-lesson-video-frame" ref={videoFrameRef}>
+              {signVideoUrl ? (
+                <video
+                  aria-label={`${lesson.targetCharacter} අකුරේ සංඥා වීඩියෝව`}
+                  className="my-lesson-video"
+                  src={signVideoUrl}
+                  ref={videoElementRef}
+                  playsInline
+                  preload="metadata"
+                  onPlay={() => setIsVideoPlaying(true)}
+                  onPause={() => setIsVideoPlaying(false)}
+                  onEnded={() => setIsVideoPlaying(false)}
+                  onLoadedMetadata={(event) => {
+                    event.currentTarget.playbackRate = isSlowMotion ? 0.5 : 1
+                  }}
+                  onError={() => setVideoError(true)}
+                />
+              ) : (
+                <div className="my-lesson-video-placeholder">
+                  <span className="my-lesson-video-play-mark" aria-hidden="true">▶</span>
+                  <strong>{lesson.targetCharacter}</strong>
+                  <span>අනුමත සංඥා වීඩියෝවක් තවම ලබාදී නැත</span>
+                  <small>වීඩියෝවක් එක් කළ විට මෙහි පෙන්වනු ඇත</small>
+                </div>
+              )}
+            </div>
+            <div className="my-lesson-video-controls" aria-label="වීඩියෝ පාලක">
+              <button type="button" onClick={toggleSignVideo} disabled={!signVideoUrl || videoError}>
+                {isVideoPlaying ? "විරාමය" : "▶ වාදනය"}
+              </button>
+              <button type="button" onClick={replaySignVideo} disabled={!signVideoUrl || videoError}>
+                නැවත බලමු
+              </button>
+              <button
+                type="button"
+                onClick={toggleSlowMotion}
+                disabled={!signVideoUrl || videoError}
+                aria-pressed={isSlowMotion}
+              >
+                {isSlowMotion ? "සාමාන්‍ය 1×" : "මන්දගාමී 0.5×"}
+              </button>
+              <button
+                type="button"
+                onClick={openVideoFullscreen}
+                disabled={!document.fullscreenEnabled}
+              >
+                පූර්ණ තිරය
+              </button>
+            </div>
+            {!signVideoUrl ? (
+              <p className="my-lesson-video-note">මෙම අකුර සඳහා අනුමත වීඩියෝවක් තවම ලබාදී නැත.</p>
+            ) : videoError ? (
+              <p className="my-lesson-video-note my-lesson-video-note--error" role="alert">
+                මෙම වීඩියෝව මෙම බ්‍රවුසරයේ ධාවනය කළ නොහැක. වීඩියෝ ගොනුවේ ආකෘතිය සහ කෝඩෙක් පරීක්ෂා කරන්න.
+              </p>
+            ) : null}
+          </section>
+
+          <aside className="my-lesson-information" aria-label="පාඩමේ තොරතුරු">
+            <div className="my-lesson-information-heading">
+              <h2>පාඩමේ තොරතුරු</h2>
+            </div>
+            <div className="my-lesson-sign-image-wrap">
+              {signImageUrl && (
+                <img
+                  className="my-lesson-sign-image"
+                  src={signImageUrl}
+                  alt={`${lesson.targetCharacter} අකුරේ අත් සංඥාව`}
+                />
+              )}
+            </div>
+          </aside>
+        </div>
+
+        <ol className="my-lesson-learning-steps" aria-label="ඉගෙනුම් පියවර">
+          {learningSteps.map((step, index) => (
+            <li className={index === 0 ? "my-lesson-learning-step my-lesson-learning-step--active" : "my-lesson-learning-step"} key={step.label}>
+              <span className="my-lesson-step-icon" aria-hidden="true">{step.icon}</span>
+              <span className="my-lesson-step-number">{index + 1}</span>
+              <span className="my-lesson-step-label">{step.label}</span>
+              {index < learningSteps.length - 1 && <span className="my-lesson-step-connector" aria-hidden="true" />}
+            </li>
+          ))}
+        </ol>
+
+        <button
+          className="my-lesson-start-button my-lesson-open-button"
+          type="button"
+          onClick={() => {
+            setLessonView("overview")
+          }}
+        >
+          <span>මගේ පාඩම් වෙත ආපසු</span>
+          <ActivitySectionIcon name="arrow" />
+        </button>
+      </section>
+    )
+  }
 
   return (
     <section className="my-lessons-page" aria-labelledby="my-lessons-page-title">
       <header className="my-lessons-page-heading">
         <img className="my-lessons-heading-icon" src={aiPredictionIcon} alt="" aria-hidden="true" />
         <div className="my-lessons-heading-copy">
-          <h1 id="my-lessons-page-title">මගේ පාඩම්</h1>
+          <h1 id="my-lessons-page-title">මගේ පාඩම</h1>
           <p>ඔයාගේ ඉගෙනුම් ප්‍රගතියට ගැළපෙන පාඩම්!</p>
         </div>
       </header>
@@ -1069,6 +1270,15 @@ function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
       <aside className="my-lessons-tutor-message" aria-label="AI Tutor පණිවිඩය">
         <img src={aiPredictionIcon} alt="" aria-hidden="true" />
         <p>ඔයා හොඳින් ඉගෙනගන්නවා! තව ටිකක් පුහුණු වෙමු.</p>
+        <button
+          className="my-lessons-open-lesson-button"
+          type="button"
+          onClick={() => {
+            setLessonView("loading")
+          }}
+        >
+          ✨ මගේ පාඩම බලමු
+        </button>
       </aside>
     </section>
   )
@@ -1103,16 +1313,26 @@ function StudentDashboardSidebar({
   )
 }
 
-function StudentDashboardLoading() {
+function StudentDashboardLoading({ message }: { message?: string } = {}) {
   return (
-    <div className="student-dashboard-navigation-loading" aria-hidden="true">
-      <div className="student-dashboard-loading-track">
-        <div className="student-dashboard-loading-robot">
-          <img src={aiPredictionIcon} alt="" />
-          <span className="student-dashboard-loading-foot student-dashboard-loading-foot--left" />
-          <span className="student-dashboard-loading-foot student-dashboard-loading-foot--right" />
-          <span className="student-dashboard-loading-shadow" />
+    <div
+      className={message
+        ? "student-dashboard-navigation-loading student-dashboard-navigation-loading--content"
+        : "student-dashboard-navigation-loading"}
+      aria-hidden={message ? undefined : true}
+      aria-live={message ? "polite" : undefined}
+      role={message ? "status" : undefined}
+    >
+      <div className="student-dashboard-loading-content">
+        <div className="student-dashboard-loading-track">
+          <div className="student-dashboard-loading-robot">
+            <img src={aiPredictionIcon} alt="" />
+            <span className="student-dashboard-loading-foot student-dashboard-loading-foot--left" />
+            <span className="student-dashboard-loading-foot student-dashboard-loading-foot--right" />
+            <span className="student-dashboard-loading-shadow" />
+          </div>
         </div>
+        {message && <p className="student-dashboard-loading-message">{message}</p>}
       </div>
     </div>
   )
