@@ -15,7 +15,10 @@ import aiRobotImage from "../Images/AI robot 1.png"
 import studentDashboardImage from "../Images/StudentDashboard.png"
 import "./StudentDashboard.css"
 
-type SidebarIconName =
+export const LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY =
+  "omnisign:learning-lessons-navigation-started-at"
+
+export type SidebarIconName =
   | "home"
   | "lessons"
   | "my-lessons"
@@ -1284,7 +1287,7 @@ function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
   )
 }
 
-function StudentDashboardSidebar({
+export function StudentDashboardSidebar({
   activeItem,
   onNavigate,
 }: {
@@ -1313,12 +1316,17 @@ function StudentDashboardSidebar({
   )
 }
 
-function StudentDashboardLoading({ message }: { message?: string } = {}) {
+export function StudentDashboardLoading({
+  message,
+  className,
+}: { message?: string; className?: string } = {}) {
+  const baseClassName = message
+    ? "student-dashboard-navigation-loading student-dashboard-navigation-loading--content"
+    : "student-dashboard-navigation-loading"
+
   return (
     <div
-      className={message
-        ? "student-dashboard-navigation-loading student-dashboard-navigation-loading--content"
-        : "student-dashboard-navigation-loading"}
+      className={className ? `${baseClassName} ${className}` : baseClassName}
       aria-hidden={message ? undefined : true}
       aria-live={message ? "polite" : undefined}
       role={message ? "status" : undefined}
@@ -1346,9 +1354,11 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
   const [practiceRewards, setPracticeRewards] = useState(() => readPracticeRewards(studentId))
   const [activeSidebarItem, setActiveSidebarItem] = useState<SidebarIconName>("home")
   const [pendingSidebarItem, setPendingSidebarItem] = useState<SidebarIconName | null>(null)
+  const [isLessonsNavigationPending, setIsLessonsNavigationPending] = useState(false)
   const [navigationMinimumElapsed, setNavigationMinimumElapsed] = useState(false)
   const navigationStartedAt = useRef<number | null>(null)
   const pendingSidebarItemRef = useRef<SidebarIconName | null>(null)
+  const lessonsNavigationTimerRef = useRef<number | null>(null)
   const [activeActivity, setActiveActivity] = useState<PracticeActivity | null>(null)
   const [practiceStarted, setPracticeStarted] = useState(false)
   const [practiceCompleted, setPracticeCompleted] = useState(false)
@@ -1423,7 +1433,8 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
     })
   }, [loadState, navigationMinimumElapsed, pendingSidebarItem])
 
-  const showNavigationLoading = loadState === "loading" || pendingSidebarItem !== null
+  const showNavigationLoading =
+    loadState === "loading" || pendingSidebarItem !== null || isLessonsNavigationPending
 
   useEffect(() => {
     if (!showNavigationLoading) return
@@ -1452,7 +1463,20 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
   }, [activeActivity, settingsOpen])
 
   function navigateToSection(itemId: SidebarIconName) {
-    if (pendingSidebarItemRef.current !== null) return
+    if (pendingSidebarItemRef.current !== null || lessonsNavigationTimerRef.current !== null) return
+
+    if (itemId === "lessons") {
+      window.sessionStorage.setItem(
+        LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY,
+        String(Date.now()),
+      )
+      setIsLessonsNavigationPending(true)
+      lessonsNavigationTimerRef.current = window.setTimeout(() => {
+        window.location.assign("/learning-lessons")
+      }, 180)
+      return
+    }
+
     if (itemId === activeSidebarItem) {
       if (itemId === "settings" && !settingsOpen) setSettingsOpen(true)
       return
