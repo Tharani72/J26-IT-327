@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react"
 import SiteNavbar from "../../../components/navigation/SiteNavbar"
 import {
-  LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY,
+  consumePendingNavigationTransition,
+  useNavigationLoading,
+  useScrollLock,
+} from "../navigationLoading"
+import {
   StudentDashboardLoading,
   StudentDashboardSidebar,
   type SidebarIconName,
@@ -56,15 +60,6 @@ const learningModalContent = {
   },
 } as const
 
-function hasPendingLessonsNavigation() {
-  const startedAt = Number(
-    window.sessionStorage.getItem(LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY),
-  )
-  const elapsed = Date.now() - startedAt
-
-  return Number.isFinite(startedAt) && startedAt > 0 && elapsed >= 0 && elapsed < 30_000
-}
-
 function LearningLessonsRobot() {
   return (
     <div className="learning-lessons-ai-robot-track learning-lessons-ai-robot-track--modal" aria-hidden="true">
@@ -81,42 +76,22 @@ function LearningLessonsRobot() {
 function LearningLessons() {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null)
   const [activeLearningModal, setActiveLearningModal] = useState<keyof typeof learningModalContent | null>(null)
-  const [isEntryLoadingVisible, setIsEntryLoadingVisible] = useState(hasPendingLessonsNavigation)
-  const [isEntryLoadingFading, setIsEntryLoadingFading] = useState(false)
+  const [initialTransition] = useState(() => consumePendingNavigationTransition("/learning-lessons"))
+  const {
+    isLoadingVisible,
+    isLoadingFadingOut,
+    loadingAnimationKey,
+    startNavigationLoading,
+    navigateToPage,
+  } = useNavigationLoading(initialTransition)
   const activeModalContent = activeLearningModal
     ? learningModalContent[activeLearningModal]
     : null
 
-  useEffect(() => {
-    if (!isEntryLoadingVisible) {
-      window.sessionStorage.removeItem(LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY)
-      return
-    }
-
-    window.sessionStorage.removeItem(LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY)
-    const previousBodyOverflow = document.body.style.overflow
-    const previousRootOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = "hidden"
-    document.documentElement.style.overflow = "hidden"
-
-    const fadeTimeoutId = window.setTimeout(() => setIsEntryLoadingFading(true), 420)
-    const hideTimeoutId = window.setTimeout(() => setIsEntryLoadingVisible(false), 720)
-
-    return () => {
-      window.clearTimeout(fadeTimeoutId)
-      window.clearTimeout(hideTimeoutId)
-      document.body.style.overflow = previousBodyOverflow
-      document.documentElement.style.overflow = previousRootOverflow
-    }
-  }, [isEntryLoadingVisible])
+  useScrollLock(isLoadingVisible || Boolean(activeLearningModal))
 
   useEffect(() => {
     if (!activeLearningModal) return
-
-    const previousBodyOverflow = document.body.style.overflow
-    const previousRootOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = "hidden"
-    document.documentElement.style.overflow = "hidden"
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveLearningModal(null)
@@ -124,16 +99,24 @@ function LearningLessons() {
 
     window.addEventListener("keydown", closeOnEscape)
     return () => {
-      document.body.style.overflow = previousBodyOverflow
-      document.documentElement.style.overflow = previousRootOverflow
       window.removeEventListener("keydown", closeOnEscape)
     }
   }, [activeLearningModal])
 
   function navigateFromLessons(itemId: SidebarIconName) {
-    if (itemId !== "lessons") {
-      window.location.assign("/student-dashboard")
+    if (itemId === "lessons") {
+      startNavigationLoading({
+        onComplete: () => {
+          window.requestAnimationFrame(() => window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          }))
+        },
+      })
+      return
     }
+
+    navigateToPage("/student-dashboard", itemId)
   }
 
   function renderLetterGrid(letters: string[]) {
@@ -200,9 +183,10 @@ function LearningLessons() {
         </main>
       </div>
 
-      {isEntryLoadingVisible && (
+      {isLoadingVisible && (
         <StudentDashboardLoading
-          className={`learning-lessons-entry-loading${isEntryLoadingFading ? " is-fading-out" : ""}`}
+          key={loadingAnimationKey}
+          isFadingOut={isLoadingFadingOut}
         />
       )}
 

@@ -83,15 +83,6 @@
   height: 58px;
 }
 
-.learning-lessons-entry-loading {
-  opacity: 1;
-  transition: opacity 280ms ease-out;
-}
-
-.learning-lessons-entry-loading.is-fading-out {
-  opacity: 0;
-}
-
 .learning-lessons-ai-robot-track .student-dashboard-loading-robot {
   bottom: 0;
   height: 50px;
@@ -642,8 +633,7 @@
 
   .learning-ayanna-backdrop,
   .learning-ayanna-modal,
-  .learning-ayanna-close,
-  .learning-lessons-entry-loading {
+  .learning-ayanna-close {
     animation: none;
     transition: none;
   }

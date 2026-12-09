@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react"
 import SiteNavbar from "../../../components/navigation/SiteNavbar"
+import {
+  consumePendingNavigationTransition,
+  useNavigationLoading,
+  useScrollLock,
+  type StartNavigationLoadingOptions,
+} from "../navigationLoading"
 import { fetchStudentDashboard, type StudentDashboardResponse } from "../studentAnalyticsApi"
 import {
   getDemoStudentById,
@@ -14,9 +20,6 @@ import aiPredictionIcon from "../Images/AI Icon.png"
 import aiRobotImage from "../Images/AI robot 1.png"
 import studentDashboardImage from "../Images/StudentDashboard.png"
 import "./StudentDashboard.css"
-
-export const LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY =
-  "omnisign:learning-lessons-navigation-started-at"
 
 export type SidebarIconName =
   | "home"
@@ -1027,13 +1030,19 @@ function getLearningLevel(accuracy: number) {
   return "පියවරෙන් පියවර ඉගෙන ගනිමු"
 }
 
-function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
+function MyLessonsPage({
+  student,
+  onStartNavigationLoading,
+}: {
+  student: StudentDemoProfile
+  onStartNavigationLoading: (options?: StartNavigationLoadingOptions) => void
+}) {
   const lesson = buildPersonalizedLesson(student)
   const signVideoUrl = approvedSignVideoUrls[lesson.targetCharacter] ?? null
   const signImageUrl = signImagesByCharacter[lesson.targetCharacter] ?? null
   const latestSession = student.sessions[student.sessions.length - 1]
   const progress = latestSession ? Math.round(latestSession.learningProgress) : null
-  const [lessonView, setLessonView] = useState<"overview" | "loading" | "lesson">("overview")
+  const [lessonView, setLessonView] = useState<"overview" | "lesson">("overview")
   const [isVideoPlaying, setIsVideoPlaying] = useState(false)
   const [isSlowMotion, setIsSlowMotion] = useState(false)
   const [videoError, setVideoError] = useState(false)
@@ -1082,16 +1091,6 @@ function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
     setIsSlowMotion(false)
     setVideoError(false)
   }, [student.studentId])
-
-  useEffect(() => {
-    if (lessonView !== "loading") return
-    const timeoutId = window.setTimeout(() => setLessonView("lesson"), 5000)
-    return () => window.clearTimeout(timeoutId)
-  }, [lessonView])
-
-  if (lessonView === "loading") {
-    return <StudentDashboardLoading message="ඔයාට ගැළපෙන පාඩම සූදානම් කරනවා..." />
-  }
 
   if (lessonView === "lesson") {
     return (
@@ -1213,6 +1212,14 @@ function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
           type="button"
           onClick={() => {
             setLessonView("overview")
+            onStartNavigationLoading({
+              onComplete: () => {
+                window.requestAnimationFrame(() => window.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                }))
+              },
+            })
           }}
         >
           <span>මගේ පාඩම් වෙත ආපසු</span>
@@ -1277,7 +1284,16 @@ function MyLessonsPage({ student }: { student: StudentDemoProfile }) {
           className="my-lessons-open-lesson-button"
           type="button"
           onClick={() => {
-            setLessonView("loading")
+            setLessonView("lesson")
+            onStartNavigationLoading({
+              message: "ඔයාට ගැළපෙන පාඩම සූදානම් කරනවා...",
+              onComplete: () => {
+                window.requestAnimationFrame(() => window.scrollTo({
+                  top: 0,
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                }))
+              },
+            })
           }}
         >
           ✨ මගේ පාඩම බලමු
@@ -1319,14 +1335,17 @@ export function StudentDashboardSidebar({
 export function StudentDashboardLoading({
   message,
   className,
-}: { message?: string; className?: string } = {}) {
-  const baseClassName = message
-    ? "student-dashboard-navigation-loading student-dashboard-navigation-loading--content"
-    : "student-dashboard-navigation-loading"
+  isFadingOut = false,
+}: { message?: string; className?: string; isFadingOut?: boolean } = {}) {
+  const classes = [
+    "student-dashboard-navigation-loading",
+    isFadingOut ? "is-fading-out" : "",
+    className ?? "",
+  ].filter(Boolean).join(" ")
 
   return (
     <div
-      className={className ? `${baseClassName} ${className}` : baseClassName}
+      className={classes}
       aria-hidden={message ? undefined : true}
       aria-live={message ? "polite" : undefined}
       role={message ? "status" : undefined}
@@ -1346,23 +1365,36 @@ export function StudentDashboardLoading({
   )
 }
 
+function isSidebarSectionId(value: string | undefined): value is SidebarIconName {
+  return sidebarItems.some((item) => item.id === value)
+}
+
 export default function StudentDashboard({ studentId }: { studentId: string }) {
   const localStudent = getDemoStudentById(studentId)
+  const [initialTransition] = useState(() => consumePendingNavigationTransition("/student-dashboard"))
+  const initialSection = isSidebarSectionId(initialTransition?.targetSection)
+    ? initialTransition.targetSection
+    : "home"
   const [dashboard, setDashboard] = useState<StudentDashboardResponse | null>(null)
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading")
   const [retryCount, setRetryCount] = useState(0)
   const [practiceRewards, setPracticeRewards] = useState(() => readPracticeRewards(studentId))
-  const [activeSidebarItem, setActiveSidebarItem] = useState<SidebarIconName>("home")
-  const [pendingSidebarItem, setPendingSidebarItem] = useState<SidebarIconName | null>(null)
-  const [isLessonsNavigationPending, setIsLessonsNavigationPending] = useState(false)
-  const [navigationMinimumElapsed, setNavigationMinimumElapsed] = useState(false)
-  const navigationStartedAt = useRef<number | null>(null)
-  const pendingSidebarItemRef = useRef<SidebarIconName | null>(null)
-  const lessonsNavigationTimerRef = useRef<number | null>(null)
+  const [activeSidebarItem, setActiveSidebarItem] = useState<SidebarIconName>(initialSection)
+  const pendingCompletionItemRef = useRef<SidebarIconName | null>(
+    initialTransition && initialSection !== "home" ? initialSection : null,
+  )
   const [activeActivity, setActiveActivity] = useState<PracticeActivity | null>(null)
   const [practiceStarted, setPracticeStarted] = useState(false)
   const [practiceCompleted, setPracticeCompleted] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const {
+    isLoadingVisible,
+    isLoadingFadingOut,
+    loadingMessage,
+    loadingAnimationKey,
+    startNavigationLoading,
+    navigateToPage,
+  } = useNavigationLoading(initialTransition)
 
   useEffect(() => {
     setPracticeRewards(readPracticeRewards(studentId))
@@ -1387,31 +1419,16 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
   }, [studentId, retryCount])
 
   useEffect(() => {
-    if (pendingSidebarItem === null || navigationStartedAt.current === null) return
+    if (loadState === "loading" || isLoadingVisible) return
+    const itemToComplete = pendingCompletionItemRef.current
+    if (!itemToComplete) return
+    pendingCompletionItemRef.current = null
 
-    const remainingTime = Math.max(
-      0,
-      5000 - (Date.now() - navigationStartedAt.current),
-    )
-    const timeoutId = window.setTimeout(() => setNavigationMinimumElapsed(true), remainingTime)
-    return () => window.clearTimeout(timeoutId)
-  }, [pendingSidebarItem])
-
-  useEffect(() => {
-    if (pendingSidebarItem === null || !navigationMinimumElapsed || loadState === "loading") return
-    if (pendingSidebarItemRef.current !== pendingSidebarItem) return
-
-    setActiveSidebarItem(pendingSidebarItem)
-    pendingSidebarItemRef.current = null
-    navigationStartedAt.current = null
-    setPendingSidebarItem(null)
-    setNavigationMinimumElapsed(false)
-
-    if (pendingSidebarItem === "settings") {
+    if (itemToComplete === "settings") {
       setSettingsOpen(true)
       return
     }
-    if (pendingSidebarItem === "home" || pendingSidebarItem === "my-lessons") {
+    if (itemToComplete === "home" || itemToComplete === "my-lessons") {
       window.requestAnimationFrame(() => window.scrollTo({
         top: 0,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1419,34 +1436,24 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
       return
     }
 
-    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons">, string> = {
-      lessons: "daily-learning-goal",
+    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons" | "lessons">, string> = {
       progress: "learning-progress-title",
       recommendations: "recommended-lesson",
       games: "recent-learning",
     }
+    if (itemToComplete === "lessons") return
+
     window.requestAnimationFrame(() => {
-      document.getElementById(targetIds[pendingSidebarItem])?.scrollIntoView({
+      document.getElementById(targetIds[itemToComplete])?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start",
       })
     })
-  }, [loadState, navigationMinimumElapsed, pendingSidebarItem])
+  }, [isLoadingVisible, loadState])
 
-  const showNavigationLoading =
-    loadState === "loading" || pendingSidebarItem !== null || isLessonsNavigationPending
+  const showNavigationLoading = loadState === "loading" || isLoadingVisible
 
-  useEffect(() => {
-    if (!showNavigationLoading) return
-    const previousBodyOverflow = document.body.style.overflow
-    const previousRootOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = "hidden"
-    document.documentElement.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = previousBodyOverflow
-      document.documentElement.style.overflow = previousRootOverflow
-    }
-  }, [showNavigationLoading])
+  useScrollLock(showNavigationLoading || Boolean(activeActivity) || settingsOpen)
 
   useEffect(() => {
     if (!activeActivity && !settingsOpen) return
@@ -1463,29 +1470,18 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
   }, [activeActivity, settingsOpen])
 
   function navigateToSection(itemId: SidebarIconName) {
-    if (pendingSidebarItemRef.current !== null || lessonsNavigationTimerRef.current !== null) return
-
     if (itemId === "lessons") {
-      window.sessionStorage.setItem(
-        LEARNING_LESSONS_NAVIGATION_STARTED_AT_KEY,
-        String(Date.now()),
-      )
-      setIsLessonsNavigationPending(true)
-      lessonsNavigationTimerRef.current = window.setTimeout(() => {
-        window.location.assign("/learning-lessons")
-      }, 180)
+      navigateToPage("/learning-lessons")
       return
     }
 
-    if (itemId === activeSidebarItem) {
-      if (itemId === "settings" && !settingsOpen) setSettingsOpen(true)
-      return
-    }
-
-    pendingSidebarItemRef.current = itemId
-    navigationStartedAt.current = Date.now()
-    setNavigationMinimumElapsed(false)
-    setPendingSidebarItem(itemId)
+    setActiveActivity(null)
+    setPracticeStarted(false)
+    setPracticeCompleted(false)
+    setSettingsOpen(false)
+    setActiveSidebarItem(itemId)
+    pendingCompletionItemRef.current = itemId
+    startNavigationLoading()
   }
 
   if (!localStudent) return null
@@ -1507,7 +1503,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
             id="student-dashboard-top"
           >
             {activeSidebarItem === "my-lessons" && loadState === "error" ? (
-              <MyLessonsPage student={localStudent} />
+              <MyLessonsPage student={localStudent} onStartNavigationLoading={startNavigationLoading} />
             ) : loadState === "error" ? (
               <div className="student-dashboard-api-state">
                 <div role="alert">
@@ -1520,7 +1516,24 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
             ) : null}
           </main>
         </div>
-        {showNavigationLoading && <StudentDashboardLoading />}
+        {showNavigationLoading && (
+          <StudentDashboardLoading
+            key={loadingAnimationKey}
+            message={loadingMessage}
+            isFadingOut={loadState !== "loading" && isLoadingFadingOut}
+          />
+        )}
+        {settingsOpen && (
+          <div className="student-dashboard-dialog-backdrop">
+            <section className="student-dashboard-dialog student-dashboard-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="student-settings-title">
+              <button className="student-dashboard-dialog-close" type="button" onClick={() => setSettingsOpen(false)} aria-label="කවුළුව වසන්න" autoFocus>×</button>
+              <span className="student-dashboard-dialog-kicker">OmniSign SL</span>
+              <h2 id="student-settings-title">සැකසුම්</h2>
+              <p className="student-dashboard-dialog-description">භාෂාව වෙනස් කිරීම ඉහළ මෙනුවෙන් කළ හැකිය. පුහුණු XP සහ ඉලක්ක ඔබගේ මෙම උපකරණයේ පමණක් සුරැකේ; ගිණුම් සමමුහුර්තකරණය තවම සම්බන්ධ කර නැත.</p>
+              <button className="recommended-lesson-button student-dashboard-dialog-action" type="button" onClick={() => setSettingsOpen(false)}>හරි</button>
+            </section>
+          </div>
+        )}
       </>
     )
   }
@@ -1566,7 +1579,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
         <StudentDashboardSidebar activeItem={activeSidebarItem} onNavigate={navigateToSection} />
         <main className={activeSidebarItem === "my-lessons" ? "student-dashboard-content my-lessons-content" : "student-dashboard-content"} id="student-dashboard-top">
           {activeSidebarItem === "my-lessons" ? (
-            <MyLessonsPage student={student} />
+            <MyLessonsPage student={student} onStartNavigationLoading={startNavigationLoading} />
           ) : (
             <>
           <section className="student-dashboard-banner" aria-labelledby="student-dashboard-greeting">
@@ -1674,7 +1687,13 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
           )}
         </main>
       </div>
-      {showNavigationLoading && <StudentDashboardLoading />}
+      {showNavigationLoading && (
+        <StudentDashboardLoading
+          key={loadingAnimationKey}
+          message={loadingMessage}
+          isFadingOut={isLoadingFadingOut}
+        />
+      )}
       {activeActivity && (
         <div className="student-dashboard-dialog-backdrop">
           <section
