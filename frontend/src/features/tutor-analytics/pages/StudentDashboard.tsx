@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import SiteNavbar from "../../../components/navigation/SiteNavbar"
+import MyProgressView from "./MyProgressView"
 import {
   consumePendingNavigationTransition,
   useNavigationLoading,
@@ -1428,7 +1429,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
       setSettingsOpen(true)
       return
     }
-    if (itemToComplete === "home" || itemToComplete === "my-lessons") {
+    if (itemToComplete === "home" || itemToComplete === "my-lessons" || itemToComplete === "progress") {
       window.requestAnimationFrame(() => window.scrollTo({
         top: 0,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1436,8 +1437,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
       return
     }
 
-    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons" | "lessons">, string> = {
-      progress: "learning-progress-title",
+    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons" | "lessons" | "progress">, string> = {
       recommendations: "recommended-lesson",
       games: "recent-learning",
     }
@@ -1494,16 +1494,35 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
           studentDisplayName={localStudent.displayName}
           studentGrade={localStudent.grade}
         />
-        <div className={activeSidebarItem === "my-lessons" ? "student-dashboard student-dashboard--my-lessons" : "student-dashboard"}>
+        <div
+          className={
+            activeSidebarItem === "my-lessons"
+              ? "student-dashboard student-dashboard--my-lessons"
+              : activeSidebarItem === "progress"
+                ? "student-dashboard student-dashboard--my-progress"
+                : "student-dashboard"
+          }
+        >
           <StudentDashboardSidebar activeItem={activeSidebarItem} onNavigate={navigateToSection} />
           <main
-            className={activeSidebarItem === "my-lessons"
-              ? "student-dashboard-content my-lessons-content"
-              : "student-dashboard-content"}
+            className={
+              activeSidebarItem === "my-lessons"
+                ? "student-dashboard-content my-lessons-content"
+                : activeSidebarItem === "progress"
+                  ? "student-dashboard-content my-progress-content"
+                  : "student-dashboard-content"
+            }
             id="student-dashboard-top"
           >
             {activeSidebarItem === "my-lessons" && loadState === "error" ? (
               <MyLessonsPage student={localStudent} onStartNavigationLoading={startNavigationLoading} />
+            ) : activeSidebarItem === "progress" && loadState === "error" ? (
+              <MyProgressView
+                student={localStudent}
+                dashboard={null}
+                loadState={loadState}
+                onRetry={() => setRetryCount((count) => count + 1)}
+              />
             ) : loadState === "error" ? (
               <div className="student-dashboard-api-state">
                 <div role="alert">
@@ -1575,11 +1594,30 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
         studentDisplayName={student.displayName}
         studentGrade={student.grade}
       />
-      <div className={activeSidebarItem === "my-lessons" ? "student-dashboard student-dashboard--my-lessons" : "student-dashboard"}>
+      <div
+        className={
+          activeSidebarItem === "my-lessons"
+            ? "student-dashboard student-dashboard--my-lessons"
+            : activeSidebarItem === "progress"
+              ? "student-dashboard student-dashboard--my-progress"
+              : "student-dashboard"
+        }
+      >
         <StudentDashboardSidebar activeItem={activeSidebarItem} onNavigate={navigateToSection} />
-        <main className={activeSidebarItem === "my-lessons" ? "student-dashboard-content my-lessons-content" : "student-dashboard-content"} id="student-dashboard-top">
+        <main
+          className={
+            activeSidebarItem === "my-lessons"
+              ? "student-dashboard-content my-lessons-content"
+              : activeSidebarItem === "progress"
+                ? "student-dashboard-content my-progress-content"
+                : "student-dashboard-content"
+          }
+          id="student-dashboard-top"
+        >
           {activeSidebarItem === "my-lessons" ? (
             <MyLessonsPage student={student} onStartNavigationLoading={startNavigationLoading} />
+          ) : activeSidebarItem === "progress" ? (
+            <MyProgressView student={student} dashboard={dashboard} loadState="ready" />
           ) : (
             <>
           <section className="student-dashboard-banner" aria-labelledby="student-dashboard-greeting">
