@@ -112,7 +112,7 @@ function SummaryCardIcon({ icon }: { icon: SummaryCardIconName }) {
 
 type LearningProgressKey = "accuracy" | "attention" | "completion"
 
-type LearningProgressDatum = {
+export type LearningProgressDatum = {
   sessionLabel: string
   accuracy: number
   attention: number
@@ -166,7 +166,13 @@ function weeklyChartAreaPath(key: LearningProgressKey, data: LearningProgressDat
   return `${line} L ${lastX} 172 L ${firstX} 172 Z`
 }
 
-function LearningProgressChart({ data, prediction }: { data: LearningProgressDatum[]; prediction: StudentPrediction }) {
+export function LearningProgressChart({
+  data,
+  prediction,
+}: {
+  data: LearningProgressDatum[]
+  prediction: StudentPrediction | null
+}) {
   const axisValues = [100, 75, 50, 25, 0]
   const chartData = data.slice(-5)
   const latestDatum = chartData[chartData.length - 1]
@@ -363,7 +369,9 @@ function LearningProgressChart({ data, prediction }: { data: LearningProgressDat
         <div className="learning-progress-prediction-copy">
           <div className="learning-progress-prediction-title">
             <strong>ඊළඟ සැසිය සඳහා ML අනාවැකිය</strong>
-            <span className="learning-progress-prediction-model">{prediction.modelName}</span>
+            <span className="learning-progress-prediction-model">
+              {prediction ? prediction.modelName : "දත්ත ලබාගත නොහැක"}
+            </span>
           </div>
         </div>
         <div className="learning-progress-prediction-result">
@@ -374,7 +382,9 @@ function LearningProgressChart({ data, prediction }: { data: LearningProgressDat
             <path d="m15.5 8.5 5-5m-3.5 0h3.5V7" />
           </svg>
           <strong className="learning-progress-prediction-value">
-            <span className="learning-progress-prediction-value-text">{prediction.value.toFixed(1)}%</span>
+            <span className="learning-progress-prediction-value-text">
+              {prediction ? `${prediction.value.toFixed(1)}%` : "—"}
+            </span>
           </strong>
         </div>
       </div>
