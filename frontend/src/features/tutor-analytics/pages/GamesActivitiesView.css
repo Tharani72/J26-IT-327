@@ -1,0 +1,893 @@
+.student-dashboard.student-dashboard--games {
+  height: calc(100dvh - 66px);
+  min-height: 0;
+}
+
+.student-dashboard .student-dashboard-content.games-content {
+  box-sizing: border-box;
+  width: calc(100% - 260px);
+  height: calc(100dvh - 66px);
+  min-height: 0;
+  padding: clamp(14px, 1.8vh, 20px) clamp(18px, 2vw, 28px);
+}
+
+.games-activities-page {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  color: #20345f;
+  font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", sans-serif;
+}
+
+.games-page-heading,
+.games-active-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.games-page-kicker,
+.games-section-kicker {
+  display: block;
+  color: #4e77b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.games-page-heading h1,
+.games-active-title h1 {
+  margin: 2px 0 0;
+  color: #1b367b;
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.games-page-heading p {
+  margin: 2px 0 0;
+  color: #607492;
+  font-size: clamp(11px, 1.1vw, 13px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.games-heading-sticker {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid #e0ecff;
+  border-radius: 14px;
+  background: #f3f8ff;
+  color: #f3b928;
+  font-size: 24px;
+}
+
+.games-welcome-banner {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: clamp(104px, 14vh, 130px);
+  grid-template-columns: clamp(88px, 11vw, 132px) minmax(0, 1fr) clamp(80px, 10vw, 120px);
+  align-items: center;
+  gap: 12px;
+  padding: 8px clamp(12px, 2vw, 24px);
+  overflow: hidden;
+  border: 1px solid #d5eaff;
+  border-radius: 20px;
+  background: linear-gradient(108deg, #e8f6ff 0%, #f5fbff 54%, #e8f5ff 100%);
+  box-shadow: 0 8px 22px rgba(68, 122, 180, 0.09);
+  isolation: isolate;
+}
+
+.games-welcome-banner::before,
+.games-welcome-banner::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.games-welcome-banner::before {
+  top: -34px;
+  right: 19%;
+  width: 115px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 42px 14px 0 -5px rgba(255, 255, 255, 0.56), -40px 19px 0 -10px rgba(255, 255, 255, 0.52);
+}
+
+.games-welcome-banner::after {
+  right: 0;
+  bottom: -14px;
+  left: 0;
+  height: 27px;
+  background: linear-gradient(180deg, rgba(179, 229, 175, 0) 0%, rgba(171, 224, 164, 0.5) 100%);
+}
+
+.games-cloud {
+  position: absolute;
+  z-index: -1;
+  width: 54px;
+  height: 17px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.games-cloud::before,
+.games-cloud::after {
+  position: absolute;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: inherit;
+  content: "";
+}
+
+.games-cloud::before { left: 8px; }
+.games-cloud::after { right: 8px; width: 17px; height: 17px; }
+.games-cloud--one { top: 17px; left: 38%; transform: scale(0.78); }
+.games-cloud--two { right: 17%; bottom: 23px; transform: scale(0.58); }
+
+.games-welcome-girl,
+.games-welcome-robot {
+  display: block;
+  z-index: 1;
+  width: 100%;
+  height: clamp(84px, 12vh, 112px);
+  object-fit: contain;
+}
+
+.games-welcome-girl {
+  mix-blend-mode: multiply;
+}
+
+.games-welcome-robot {
+  object-position: center;
+}
+
+.games-welcome-copy {
+  z-index: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.games-welcome-copy > span {
+  color: #5080bc;
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 800;
+}
+
+.games-welcome-copy h2 {
+  margin: 3px 0 2px;
+  color: #1c4d92;
+  font-size: clamp(17px, 2vw, 24px);
+  font-weight: 900;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.games-welcome-copy p {
+  margin: 0;
+  color: #617a9c;
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 700;
+}
+
+.games-greenery {
+  position: absolute;
+  bottom: -21px;
+  z-index: 0;
+  width: 112px;
+  height: 42px;
+  border-radius: 50% 50% 0 0;
+  background: #abdca6;
+  opacity: 0.5;
+}
+
+.games-greenery--left { left: -27px; transform: rotate(-8deg); }
+.games-greenery--right { right: -24px; background: #b4e2a8; transform: rotate(9deg); }
+
+.games-card-grid {
+  display: grid;
+  min-width: 0;
+  height: clamp(282px, 36vh, 330px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.games-card {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding: clamp(11px, 1.2vw, 16px);
+  border: 1px solid #e5edf8;
+  border-radius: 19px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(38, 67, 111, 0.08);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.games-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 28px rgba(38, 67, 111, 0.13);
+}
+
+.games-card-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #6b7e9a;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.games-card-sparkle {
+  color: var(--game-accent);
+  font-size: 17px;
+}
+
+.games-card-art {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: clamp(74px, 10vh, 94px);
+  flex: 0 0 auto;
+  place-items: center;
+  margin: 4px 0 5px;
+}
+
+.games-card-art img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+
+.games-question-mark {
+  position: absolute;
+  top: 3px;
+  right: 17%;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0e8ff;
+  color: #783de0;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.games-card h2 {
+  margin: 1px 0 5px;
+  color: #243a68;
+  font-size: clamp(13px, 1.1vw, 16px);
+  font-weight: 900;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.games-card > p {
+  margin: 0;
+  color: #687b98;
+  font-size: clamp(10.5px, 0.95vw, 12px);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.games-card-progress-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff6dc;
+  color: #8a6815;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.games-play-button,
+.games-primary-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--game-accent, #3478ff);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.games-play-button:hover,
+.games-primary-button:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+
+.games-play-button span {
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  line-height: 0.8;
+}
+
+.games-card--green { --game-accent: #26b96d; --game-tint: #edfbf4; }
+.games-card--blue { --game-accent: #3478ff; --game-tint: #eef5ff; }
+.games-card--purple { --game-accent: #8a4fe8; --game-tint: #f5efff; }
+.games-card--yellow { --game-accent: #e4a719; --game-tint: #fff8e6; }
+
+.games-achievement-panel {
+  display: grid;
+  min-width: 0;
+  min-height: 74px;
+  grid-template-columns: minmax(180px, 1.15fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 10px;
+  padding: 10px clamp(12px, 1.6vw, 20px);
+  border: 1px solid #e1ebfa;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #f6faff 0%, #ffffff 50%, #fbf8ff 100%);
+  box-shadow: 0 6px 18px rgba(38, 67, 111, 0.06);
+}
+
+.games-achievement-heading,
+.games-achievement-stat {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.games-achievement-badge,
+.games-achievement-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 13px;
+  background: #fff3cc;
+  color: #d69a08;
+  font-size: 22px;
+}
+
+.games-achievement-heading > div,
+.games-achievement-stat > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.games-achievement-heading > div > span {
+  color: #7b8ca5;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.games-achievement-heading h2 {
+  margin: 0;
+  color: #253c70;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.games-achievement-icon {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  background: #eff5ff;
+  color: #3478ff;
+}
+
+.games-achievement-stat--stars .games-achievement-icon { background: #fff5d9; color: #d89a05; }
+.games-achievement-stat--games .games-achievement-icon { background: #e8f8ef; color: #20a861; }
+.games-achievement-stat--points .games-achievement-icon { background: #f2ebff; color: #8050d5; }
+
+.games-achievement-stat strong {
+  color: #243c70;
+  font-family: Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.games-achievement-stat > div > span {
+  color: #71819b;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.games-active-header {
+  flex: 0 0 auto;
+}
+
+.games-back-button,
+.games-secondary-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid #dce8f7;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #41618d;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.games-back-button svg { width: 17px; height: 17px; }
+
+.games-active-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.games-active-title > span {
+  color: #71829b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.games-active-title h1 {
+  margin: 0;
+  font-size: clamp(18px, 1.8vw, 23px);
+}
+
+.games-session-points,
+.games-challenge-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #fff5d9;
+  color: #8b6715;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.games-question-panel,
+.games-challenge-list,
+.games-result-card {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 1px solid #e2ebf7;
+  border-radius: 21px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(34, 62, 108, 0.08);
+}
+
+.games-question-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 34px);
+  padding: clamp(16px, 2.4vw, 28px);
+}
+
+.games-question-media {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e4eefc;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #f5faff, #eff8ff);
+}
+
+.games-question-count {
+  color: #6480a6;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.games-question-media img {
+  display: block;
+  width: min(100%, 230px);
+  height: clamp(170px, 29vh, 245px);
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.games-question-media > strong {
+  color: #304c7a;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.games-question-copy {
+  min-width: 0;
+}
+
+.games-question-copy h2 {
+  margin: 6px 0 12px;
+  color: #243c70;
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 900;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.games-question-copy > p {
+  margin: -4px 0 10px;
+  color: #73829a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.games-round-progress {
+  height: 7px;
+  margin: 0 0 17px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eff8;
+}
+
+.games-round-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #50c982, #3478ff);
+  transition: width 180ms ease;
+}
+
+.games-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.games-answer-option {
+  display: grid;
+  min-width: 0;
+  min-height: clamp(50px, 7vh, 66px);
+  place-items: center;
+  border: 2px solid #e1eaf7;
+  border-radius: 15px;
+  background: #f9fbff;
+  color: #31558b;
+  font-family: inherit;
+  font-size: clamp(21px, 2.5vw, 29px);
+  font-weight: 900;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.games-answer-option:hover:enabled {
+  transform: translateY(-2px);
+  border-color: #8bb8ff;
+  background: #f1f7ff;
+}
+
+.games-answer-option.is-correct {
+  border-color: #42bd79;
+  background: #eaf9f0;
+  color: #168448;
+}
+
+.games-answer-option.is-incorrect {
+  border-color: #ed7979;
+  background: #fff0f0;
+  color: #b53c46;
+}
+
+.games-answer-option:disabled { cursor: default; }
+
+.games-answer-feedback {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+}
+
+.games-answer-feedback.is-correct { background: #eefaf2; color: #1a7a48; }
+.games-answer-feedback.is-incorrect { background: #fff6e9; color: #8b6523; }
+
+.games-answer-feedback > span {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.74);
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.games-answer-feedback p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.games-answer-feedback button,
+.games-challenge-item button {
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #3478ff;
+  color: #ffffff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.games-challenge-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2vh, 22px);
+  padding: clamp(18px, 3vw, 32px);
+}
+
+.games-challenge-list-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.games-challenge-list-heading h2 {
+  margin: 5px 0 0;
+  color: #283e6b;
+  font-size: clamp(17px, 1.8vw, 23px);
+  font-weight: 900;
+}
+
+.games-challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.games-challenge-item {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: clamp(13px, 1.8vw, 20px);
+  border: 1px solid #e5edf8;
+  border-radius: 17px;
+  background: #fbfdff;
+}
+
+.games-challenge-index {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff5d9;
+  color: #b47d06;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.games-challenge-index.is-complete {
+  background: #e7f8ee;
+  color: #1b9a53;
+}
+
+.games-challenge-index svg { width: 20px; height: 20px; }
+
+.games-challenge-item h3 {
+  margin: 0;
+  color: #2b426d;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.games-challenge-item p {
+  margin: 4px 0;
+  color: #76849a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.games-challenge-status {
+  color: #b17c13;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.games-challenge-status.is-complete { color: #198b4d; }
+
+.games-challenge-item button {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.games-result-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 24px;
+  text-align: center;
+}
+
+.games-result-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 18px;
+  background: #fff3ce;
+  color: #e4ab1a;
+}
+
+.games-result-icon svg { width: 32px; height: 32px; }
+.games-result-card > .games-section-kicker { margin-top: 12px; }
+
+.games-result-card h2 {
+  margin: 6px 0;
+  color: #263e70;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 900;
+}
+
+.games-result-score {
+  color: #3478ff;
+  font-family: Arial, sans-serif;
+  font-size: clamp(40px, 6vh, 60px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.games-result-card > p:not(.games-section-kicker) {
+  margin: 7px 0 0;
+  color: #71819a;
+  font-size: 12px;
+}
+
+.games-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.games-primary-button { margin-top: 0; background: #3478ff; }
+.games-secondary-button { min-height: 38px; }
+
+.games-activities-page button:focus-visible {
+  outline: 3px solid rgba(52, 120, 255, 0.34);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .student-dashboard .student-dashboard-content.games-content {
+    height: auto;
+    min-height: calc(100dvh - 66px);
+  }
+
+  .games-activities-page { height: auto; min-height: calc(100dvh - 100px); justify-content: flex-start; }
+  .games-card-grid { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games-card { min-height: 270px; }
+  .games-achievement-panel { margin-top: 2px; }
+}
+
+@media (max-width: 720px) {
+  .student-dashboard.student-dashboard--games {
+    height: auto;
+    min-height: calc(100dvh - 66px);
+  }
+
+  .student-dashboard .student-dashboard-content.games-content {
+    height: auto;
+    min-height: 0;
+    padding: 16px 12px 24px;
+  }
+
+  .games-activities-page { min-height: 0; gap: 14px; }
+  .games-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .games-card { min-height: 265px; padding: 11px; }
+  .games-achievement-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 11px; }
+  .games-achievement-heading { grid-column: 1 / -1; }
+  .games-achievement-stat { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .games-achievement-icon { width: 32px; height: 32px; flex-basis: 32px; }
+  .games-achievement-stat strong { font-size: 17px; }
+  .games-achievement-stat > div > span { font-size: 9px; }
+  .games-question-panel { flex: 0 0 auto; grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .games-question-media img { width: min(100%, 230px); height: 190px; }
+  .games-challenge-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .games-page-heading h1 { font-size: 20px; }
+  .games-heading-sticker { width: 36px; height: 36px; flex-basis: 36px; }
+  .games-welcome-banner {
+    min-height: 105px;
+    grid-template-columns: 62px minmax(0, 1fr) 56px;
+    gap: 4px;
+    padding: 7px;
+    border-radius: 16px;
+  }
+  .games-welcome-girl,
+  .games-welcome-robot { height: 78px; }
+  .games-welcome-copy h2 { font-size: 14px; }
+  .games-welcome-copy > span,
+  .games-welcome-copy p { font-size: 9px; }
+  .games-card-grid { grid-template-columns: minmax(0, 1fr); }
+  .games-card { min-height: 250px; }
+  .games-achievement-panel { gap: 8px; }
+  .games-achievement-stat { align-items: flex-start; }
+  .games-achievement-heading h2 { font-size: 13px; }
+  .games-active-header { flex-wrap: wrap; }
+  .games-back-button { order: 1; }
+  .games-active-title { order: 2; flex: 1 0 100%; }
+  .games-session-points { order: 3; margin-left: auto; }
+  .games-answer-grid { gap: 8px; }
+  .games-answer-option { min-height: 52px; }
+  .games-answer-feedback { grid-template-columns: 28px minmax(0, 1fr); }
+  .games-answer-feedback button { grid-column: 2; justify-self: start; }
+  .games-challenge-list { padding: 14px; }
+  .games-challenge-list-heading { align-items: flex-start; flex-direction: column; }
+  .games-challenge-item { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; padding: 11px; }
+  .games-challenge-index { width: 34px; height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games-card,
+  .games-play-button,
+  .games-primary-button,
+  .games-answer-option,
+  .games-round-progress span {
+    transition: none;
+  }
+}

@@ -47,6 +47,11 @@
   gap: 10px;
 }
 
+.my-progress-banner-art--right {
+  min-width: 0;
+  justify-content: flex-end;
+}
+
 .my-progress-banner-art img {
   display: block;
   width: auto;
@@ -58,12 +63,10 @@
   height: clamp(50px, 7.6vh, 72px);
 }
 
-.my-progress-decor-img {
-  height: clamp(38px, 5.8vh, 54px);
-}
-
 .my-progress-girl-img {
-  height: clamp(52px, 7.8vh, 74px);
+  max-width: min(100%, 230px);
+  height: clamp(100px, 18vh, 146px);
+  object-position: center right;
 }
 
 .my-progress-banner-copy {
@@ -115,218 +118,25 @@
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: clamp(12px, 1.4vw, 20px);
 }
 
-.my-progress-chart-slot {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-}
-
-.my-progress-page .learning-progress-card {
-  display: flex;
+.my-progress-main-row > .learning-progress-card {
   width: 100%;
-  height: 100%;
-  min-height: 0;
-  margin-top: 0;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(16px, 2.2vh, 24px) clamp(18px, 2vw, 26px);
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgba(22, 48, 82, 0.07);
 }
 
-.my-progress-page .learning-progress-header {
-  flex: 0 0 auto;
-  gap: clamp(10px, 1.4vh, 14px);
-}
-
-.my-progress-page .learning-progress-heading h2 {
-  font-size: clamp(16px, 2vh, 19px);
-}
-
-.my-progress-page .learning-progress-heading-copy > span {
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-page .learning-progress-indicator {
-  padding: 7px 12px;
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-page .learning-progress-indicator strong {
-  font-size: clamp(14px, 1.8vh, 16px);
-}
-
-.my-progress-page .learning-progress-legend-item {
-  padding: 5px 11px;
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-page .learning-progress-plot {
-  flex: 0 0 auto;
-  height: clamp(190px, 27vh, 240px);
-  margin-top: clamp(10px, 1.5vh, 16px);
-}
-
-.my-progress-page .learning-progress-y-axis,
-.my-progress-page .learning-progress-x-axis {
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-page .learning-progress-empty {
-  display: grid;
-  flex: 1 1 auto;
-  min-height: 200px;
-  place-items: center;
-  margin: 0;
-}
-
-.my-progress-page .learning-progress-prediction {
-  flex: 0 0 auto;
-  margin-top: clamp(10px, 1.5vh, 16px);
-  padding: clamp(10px, 1.4vh, 14px) clamp(12px, 1.4vw, 18px);
-}
-
-.my-progress-page .learning-progress-prediction-copy strong {
-  font-size: clamp(12px, 1.55vh, 14px);
-}
-
-.my-progress-page .learning-progress-prediction-model {
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-card {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  padding: clamp(14px, 2vh, 22px) clamp(16px, 1.6vw, 22px);
-  border: 1px solid #e2ecf8;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgba(24, 52, 92, 0.06);
-}
-
-.my-progress-card-header {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: clamp(10px, 1.5vh, 16px);
-}
-
-.my-progress-card-header h2 {
-  margin: 0;
-  color: #1b2f68;
-  font-size: clamp(15px, 1.9vh, 18px);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.my-progress-card-header p {
-  margin: 2px 0 0;
-  color: #647692;
-  font-size: clamp(10.5px, 1.3vh, 12px);
-  line-height: 1.35;
-}
-
-.my-progress-ai-body {
-  display: grid;
-  flex: 1 1 auto;
-  min-height: 0;
-  grid-template-rows: minmax(0, 1.1fr) auto;
-  gap: clamp(12px, 1.6vh, 18px);
-}
-
-.my-progress-ai-prediction-box {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: clamp(12px, 1.8vh, 20px) clamp(14px, 1.4vw, 18px);
-  border: 1px solid #d9e8ff;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #f3f8ff 0%, #eef4ff 100%);
-}
-
-.my-progress-ai-score-group {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.my-progress-ai-label {
-  color: #355283;
-  font-size: clamp(11.5px, 1.45vh, 13px);
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.my-progress-ai-score {
-  color: #5a2ed1;
-  font-family: Arial, sans-serif;
-  font-size: clamp(26px, 3.8vh, 36px);
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-.my-progress-ai-meta {
-  color: #647692;
-  font-size: clamp(10.5px, 1.3vh, 12px);
-}
-
-.my-progress-ai-illustration {
-  display: block;
-  height: clamp(86px, 16vh, 150px);
-  width: auto;
-  flex: 0 0 auto;
-  object-fit: contain;
-  border-radius: 14px;
-}
-
-.my-progress-ai-recommendation {
-  padding: clamp(12px, 1.6vh, 16px) clamp(14px, 1.4vw, 18px);
-  border: 1px solid #d9efe3;
-  border-radius: 14px;
-  background: #f3fcf7;
-}
-
-.my-progress-ai-recommendation strong {
-  display: block;
-  color: #176c44;
-  font-size: clamp(12px, 1.5vh, 13.5px);
-  font-weight: 800;
-}
-
-.my-progress-ai-recommendation p {
-  margin: 4px 0 0;
-  color: #355447;
-  font-size: clamp(11.5px, 1.5vh, 13.5px);
-  line-height: 1.55;
-}
-
-.my-progress-retry-button {
+.my-progress-page .learning-progress-retry {
   margin-top: 8px;
-  padding: 6px 14px;
+  padding: 7px 14px;
   border: 0;
   border-radius: 999px;
   background: #2f74f0;
-  color: #ffffff;
+  color: #fff;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
-  cursor: pointer;
 }
 
 @media (max-width: 1023px) {
@@ -364,4 +174,5 @@
     width: 100%;
     margin-left: 0;
   }
+
 }

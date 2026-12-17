@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import SiteNavbar from "../../../components/navigation/SiteNavbar"
 import MyProgressView from "./MyProgressView"
+import GamesActivitiesView from "./GamesActivitiesView"
 import {
   consumePendingNavigationTransition,
   useNavigationLoading,
@@ -27,7 +28,6 @@ export type SidebarIconName =
   | "lessons"
   | "my-lessons"
   | "progress"
-  | "recommendations"
   | "games"
   | "settings"
 
@@ -36,7 +36,6 @@ const sidebarItems: { id: SidebarIconName; label: string; icon: SidebarIconName 
   { id: "my-lessons", label: "\u0db8\u0d9c\u0dda \u0db4\u0dcf\u0da9\u0db8", icon: "my-lessons" },
   { id: "lessons", label: "\u0db4\u0dcf\u0da9\u0db8\u0dca \u0d89\u0d9c\u0dd9\u0db1\u0dd4\u0db8", icon: "lessons" },
   { id: "progress", label: "\u0db8\u0d9c\u0dda \u0db4\u0dca\u200d\u0dbb\u0d9c\u0dad\u0dd2\u0dba", icon: "progress" },
-  { id: "recommendations", label: "\u0db1\u0dd2\u0dbb\u0dca\u0daf\u0dda\u0dc1", icon: "recommendations" },
   { id: "games", label: "\u0d9a\u0dca\u200d\u0dbb\u0dd3\u0da9\u0dcf \u0dc4\u0dcf \u0d9a\u0da7\u0dba\u0dd4\u0dad\u0dd4", icon: "games" },
   { id: "settings", label: "\u0dc3\u0dd0\u0d9a\u0dc3\u0dd4\u0db8\u0dca", icon: "settings" }
 ]
@@ -121,10 +120,10 @@ export type LearningProgressDatum = {
 
 type StudentPrediction = StudentDashboardResponse["prediction"]
 
-const learningProgressSeries: { key: LearningProgressKey; label: string; color: string }[] = [
-  { key: "accuracy", label: "සංඥා නිවැරදිතාව", color: "#10C98A" },
-  { key: "attention", label: "අවධානය (Eye-Gaze)", color: "#3478FF" },
-  { key: "completion", label: "සමස්ත ප්‍රගතිය", color: "#8B3DFF" },
+const learningProgressSeries: { key: LearningProgressKey; label: string; color: string; available: boolean }[] = [
+  { key: "accuracy", label: "සංඥා නිවැරදිතාව", color: "#10C98A", available: true },
+  { key: "attention", label: "අවධානය (Eye-Gaze)", color: "#3478FF", available: true },
+  { key: "completion", label: "සමස්ත ප්‍රගතිය", color: "#8B3DFF", available: true },
 ]
 
 function chartY(value: number) {
@@ -169,10 +168,25 @@ function weeklyChartAreaPath(key: LearningProgressKey, data: LearningProgressDat
 export function LearningProgressChart({
   data,
   prediction,
+  showAiLearningProgressUnavailable = false,
+  onRetry,
 }: {
   data: LearningProgressDatum[]
   prediction: StudentPrediction | null
+  showAiLearningProgressUnavailable?: boolean
+  onRetry?: () => void
 }) {
+  const chartSeries = showAiLearningProgressUnavailable
+    ? learningProgressSeries.map((series) => ({
+      ...series,
+      label: series.key === "accuracy"
+        ? "Gesture Accuracy"
+        : series.key === "attention"
+          ? "Eye-Gaze Attention"
+          : "AI Learning Progress",
+      available: series.key !== "completion",
+    }))
+    : learningProgressSeries
   const axisValues = [100, 75, 50, 25, 0]
   const chartData = data.slice(-5)
   const latestDatum = chartData[chartData.length - 1]
@@ -186,7 +200,8 @@ export function LearningProgressChart({
   } | null>(null)
 
   const endpointLabels = latestDatum
-    ? learningProgressSeries
+    ? chartSeries
+      .filter((series) => series.available)
       .map((series) => ({
         ...series,
         value: latestDatum[series.key],
@@ -228,10 +243,14 @@ export function LearningProgressChart({
           </div>
         </div>
         <div className="learning-progress-legend" aria-label="Chart legend">
-          {learningProgressSeries.map((series) => (
+          {chartSeries.map((series) => (
             <span className={`learning-progress-legend-item learning-progress-legend-item--${series.key}`} key={series.key}>
-              <span className="learning-progress-legend-swatch" style={{ backgroundColor: series.color }} />
+              <span
+                className={"learning-progress-legend-swatch" + (series.available ? "" : " learning-progress-legend-swatch--unavailable")}
+                style={{ backgroundColor: series.available ? series.color : "transparent" }}
+              />
               {series.label}
+              {!series.available && <span className="learning-progress-unavailable-label">· unavailable</span>}
             </span>
           ))}
         </div>
@@ -245,7 +264,7 @@ export function LearningProgressChart({
         <div className="learning-progress-plot-area">
           <svg viewBox="0 0 760 180" preserveAspectRatio="none" role="group" aria-label="Learning progress data points">
             <defs>
-              {learningProgressSeries.map((series) => (
+              {chartSeries.map((series) => (
                 <linearGradient id={`learning-progress-fill-${series.key}`} key={series.key} x1="0" x2="0" y1="0" y2="1">
                   <stop offset="0%" stopColor={series.color} stopOpacity="0.16" />
                   <stop offset="100%" stopColor={series.color} stopOpacity="0.01" />
@@ -262,7 +281,7 @@ export function LearningProgressChart({
                 className="learning-progress-grid-line"
               />
             ))}
-            {learningProgressSeries.map((series) => (
+            {chartSeries.filter((series) => series.available).map((series) => (
               <path
                 key={`${series.key}-area`}
                 d={weeklyChartAreaPath(series.key, chartData)}
@@ -270,7 +289,7 @@ export function LearningProgressChart({
                 className="learning-progress-series-area"
               />
             ))}
-            {learningProgressSeries.map((series) => (
+            {chartSeries.filter((series) => series.available).map((series) => (
               <g key={series.key}>
                 <path
                   d={weeklyChartPath(series.key, chartData)}
@@ -360,7 +379,16 @@ export function LearningProgressChart({
         </div>
       </div>
       ) : (
-        <p className="learning-progress-empty">ප්‍රගති ප්‍රස්ථාරය පෙන්වීමට සැසි දත්ත තවම නැත.</p>
+        onRetry ? (
+          <div className="learning-progress-empty" aria-live="polite">
+            <p>ප්‍රගති ප්‍රස්ථාරය පෙන්වීමට සැසි දත්ත තවම නැත.</p>
+            <button className="learning-progress-retry" type="button" onClick={onRetry}>
+              {"\u0db1\u0dd0\u0dc0\u0dad\u0020\u0d8b\u0dad\u0dca\u0dc3\u0dcf\u0dc4\u0020\u0d9a\u0dbb\u0db1\u0dca\u0db1"}
+            </button>
+          </div>
+        ) : (
+          <p className="learning-progress-empty">ප්‍රගති ප්‍රස්ථාරය පෙන්වීමට සැසි දත්ත තවම නැත.</p>
+        )
       )}
       <div className="learning-progress-prediction" role="note">
         <span className="learning-progress-prediction-icon" aria-hidden="true">
@@ -787,14 +815,6 @@ function SidebarIcon({ name }: { name: SidebarIconName }) {
           <path d="M4 19V5M4 19h17" />
           <path d="m7 15 4-4 3 2 5-6" />
           <path d="M15 7h4v4" />
-        </svg>
-      )
-    case "recommendations":
-      return (
-        <svg {...iconProps}>
-          <path d="M9 18h6M10 21h4" />
-          <path d="M8.5 14.5A7 7 0 1 1 15.5 14.5c-.9.7-1.3 1.4-1.5 2.5h-4c-.2-1.1-.6-1.8-1.5-2.5z" />
-          <path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4" />
         </svg>
       )
     case "games":
@@ -1439,7 +1459,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
       setSettingsOpen(true)
       return
     }
-    if (itemToComplete === "home" || itemToComplete === "my-lessons" || itemToComplete === "progress") {
+    if (itemToComplete === "home" || itemToComplete === "my-lessons" || itemToComplete === "progress" || itemToComplete === "games") {
       window.requestAnimationFrame(() => window.scrollTo({
         top: 0,
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1447,18 +1467,7 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
       return
     }
 
-    const targetIds: Record<Exclude<SidebarIconName, "settings" | "home" | "my-lessons" | "lessons" | "progress">, string> = {
-      recommendations: "recommended-lesson",
-      games: "recent-learning",
-    }
     if (itemToComplete === "lessons") return
-
-    window.requestAnimationFrame(() => {
-      document.getElementById(targetIds[itemToComplete])?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start",
-      })
-    })
   }, [isLoadingVisible, loadState])
 
   const showNavigationLoading = loadState === "loading" || isLoadingVisible
@@ -1510,6 +1519,8 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
               ? "student-dashboard student-dashboard--my-lessons"
               : activeSidebarItem === "progress"
                 ? "student-dashboard student-dashboard--my-progress"
+                : activeSidebarItem === "games"
+                  ? "student-dashboard student-dashboard--games"
                 : "student-dashboard"
           }
         >
@@ -1520,11 +1531,15 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
                 ? "student-dashboard-content my-lessons-content"
                 : activeSidebarItem === "progress"
                   ? "student-dashboard-content my-progress-content"
+                  : activeSidebarItem === "games"
+                    ? "student-dashboard-content games-content"
                   : "student-dashboard-content"
             }
             id="student-dashboard-top"
           >
-            {activeSidebarItem === "my-lessons" && loadState === "error" ? (
+            {activeSidebarItem === "games" ? (
+              <GamesActivitiesView studentId={studentId} />
+            ) : activeSidebarItem === "my-lessons" && loadState === "error" ? (
               <MyLessonsPage student={localStudent} onStartNavigationLoading={startNavigationLoading} />
             ) : activeSidebarItem === "progress" && loadState === "error" ? (
               <MyProgressView
@@ -1610,6 +1625,8 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
             ? "student-dashboard student-dashboard--my-lessons"
             : activeSidebarItem === "progress"
               ? "student-dashboard student-dashboard--my-progress"
+            : activeSidebarItem === "games"
+              ? "student-dashboard student-dashboard--games"
               : "student-dashboard"
         }
       >
@@ -1620,11 +1637,15 @@ export default function StudentDashboard({ studentId }: { studentId: string }) {
               ? "student-dashboard-content my-lessons-content"
               : activeSidebarItem === "progress"
                 ? "student-dashboard-content my-progress-content"
+              : activeSidebarItem === "games"
+                ? "student-dashboard-content games-content"
                 : "student-dashboard-content"
           }
           id="student-dashboard-top"
         >
-          {activeSidebarItem === "my-lessons" ? (
+          {activeSidebarItem === "games" ? (
+            <GamesActivitiesView studentId={studentId} />
+          ) : activeSidebarItem === "my-lessons" ? (
             <MyLessonsPage student={student} onStartNavigationLoading={startNavigationLoading} />
           ) : activeSidebarItem === "progress" ? (
             <MyProgressView student={student} dashboard={dashboard} loadState="ready" />
