@@ -1,6 +1,8 @@
 import { useState } from "react"
 import signAImage from "../Images/Sign අ_1.png"
 import signAaImage from "../Images/Sing ආ_2.png"
+import identifyQuestionOneImage from "../Images/අ____1.png"
+import identifyQuestionTwoImage from "../Images/ආ______2.png"
 import mangoImage from "../Images/Mango.png"
 import hoppersImage from "../Images/Hoppers.png"
 import playBannerImage from "../Images/Banner_Play_game.png"
@@ -52,6 +54,11 @@ const signQuestions: GameQuestion[] = [
     answer: "ආ",
     choices: LETTER_OPTIONS,
   },
+]
+
+const identifyQuestions: GameQuestion[] = [
+  { ...signQuestions[0], image: identifyQuestionOneImage },
+  { ...signQuestions[1], image: identifyQuestionTwoImage },
 ]
 
 const pictureQuestions: GameQuestion[] = [
@@ -302,7 +309,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
   }
 
   const regularQuestions = activeGame === "identify"
-    ? signQuestions
+    ? identifyQuestions
     : activeGame === "match"
       ? pictureQuestions
       : quizQuestions
@@ -380,7 +387,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
               ක්‍රීඩා ලැයිස්තුවට ආපසු
             </button>
             <div className="games-active-title">
-              <span>ක්‍රීඩා හා කටයුතු</span>
+              {activeGame !== "identify" && <span>ක්‍රීඩා හා කටයුතු</span>}
               <h1>{gameName(activeGame)}</h1>
             </div>
             {activeGame !== "challenge" && !gameFinished && (
@@ -457,19 +464,81 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
               </section>
             )
           ) : gameFinished ? (
-            <section className="games-result-card" role="status" aria-live="polite">
-              <span className="games-result-icon"><GameIcon name="star" /></span>
-              <p className="games-section-kicker">හොඳින් කළා!</p>
-              <h2>{activeGame === "quiz" ? "ඔබගේ ප්‍රශ්නාවලියේ ලකුණු" : "මේ වටයේ ප්‍රතිඵලය"}</h2>
-              <strong className="games-result-score">{correctAnswers}/{regularQuestions.length}</strong>
-              <p>නිවැරදි පිළිතුරු {correctAnswers}යි · ලකුණු {correctAnswers * 10}යි · තරු {correctAnswers}යි</p>
-              <div className="games-result-actions">
-                <button className="games-primary-button" type="button" onClick={restartGame}>නැවත ක්‍රීඩා කරමු</button>
-                <button className="games-secondary-button" type="button" onClick={returnToGames}>ක්‍රීඩා ලැයිස්තුවට</button>
-              </div>
+            <section
+              className={activeGame === "identify"
+                ? `games-result-card games-result-card--celebration${correctAnswers === regularQuestions.length ? " is-perfect" : ""}`
+                : "games-result-card"}
+              role="status"
+              aria-live="polite"
+            >
+              {activeGame === "identify" ? (
+                <>
+                  <div className="games-result-confetti" aria-hidden="true">
+                    {Array.from({ length: 28 }, (_, index) => (
+                      <span
+                        key={index}
+                        style={{
+                          left: `${(index * 37) % 100}%`,
+                          animationDelay: `${-((index % 9) * 0.38)}s`,
+                          animationDuration: `${3.7 + (index % 4) * 0.45}s`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <span className="games-result-floating-sparkle games-result-floating-sparkle--one" aria-hidden="true">✦</span>
+                  <span className="games-result-floating-sparkle games-result-floating-sparkle--two" aria-hidden="true">✧</span>
+                  <span className="games-result-floating-sparkle games-result-floating-sparkle--three" aria-hidden="true">✦</span>
+                  <span className="games-result-floating-sparkle games-result-floating-sparkle--four" aria-hidden="true">✧</span>
+                  <div className="games-result-celebration-card">
+                    <span className="games-result-celebration-star" aria-hidden="true">★</span>
+                    <h2>සුපිරි වැඩක්! 🎉</h2>
+                    <p className="games-result-celebration-subtitle">ඔයා ඉතාමත් දක්ෂයි!</p>
+                    <div className="games-result-score-block">
+                      <span>ඔයාගේ ලකුණු</span>
+                      <strong className="games-result-score games-result-celebration-score">
+                        {correctAnswers} / {regularQuestions.length}
+                      </strong>
+                    </div>
+                    <div className="games-result-celebration-stats">
+                      <div className="games-result-stat games-result-stat--correct">
+                        <span>නිවැරදි පිළිතුරු</span>
+                        <strong>{correctAnswers}</strong>
+                      </div>
+                      <div className="games-result-stat games-result-stat--mistakes">
+                        <span>වැරදි පිළිතුරු</span>
+                        <strong>{regularQuestions.length - correctAnswers}</strong>
+                      </div>
+                      <div className="games-result-stat games-result-stat--stars">
+                        <span>ලැබුණු තරු</span>
+                        <strong>{correctAnswers}</strong>
+                      </div>
+                    </div>
+                    <p className="games-result-earned-points">ලකුණු {correctAnswers * 10}</p>
+                    <div className="games-result-actions games-result-celebration-actions">
+                      <button className="games-primary-button" type="button" onClick={restartGame}>නැවත ක්‍රීඩා කරමු</button>
+                      <button className="games-secondary-button" type="button" onClick={returnToGames}>ක්‍රීඩා ලැයිස්තුවට</button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="games-result-icon"><GameIcon name="star" /></span>
+                  <p className="games-section-kicker">හොඳින් කළා!</p>
+                  <h2>{activeGame === "quiz" ? "ඔබගේ ප්‍රශ්නාවලියේ ලකුණු" : "මේ වටයේ ප්‍රතිඵලය"}</h2>
+                  <strong className="games-result-score">{correctAnswers}/{regularQuestions.length}</strong>
+                  <p>නිවැරදි පිළිතුරු {correctAnswers}යි · ලකුණු {correctAnswers * 10}යි · තරු {correctAnswers}යි</p>
+                  <div className="games-result-actions">
+                    <button className="games-primary-button" type="button" onClick={restartGame}>නැවත ක්‍රීඩා කරමු</button>
+                    <button className="games-secondary-button" type="button" onClick={returnToGames}>ක්‍රීඩා ලැයිස්තුවට</button>
+                  </div>
+                </>
+              )}
             </section>
           ) : question ? (
-            <section className="games-question-panel" aria-labelledby="games-question-title">
+            <section
+              className={activeGame === "identify" ? "games-question-panel games-question-panel--identify" : "games-question-panel"}
+              aria-labelledby="games-question-title"
+            >
               <div className="games-question-media">
                 <span className="games-question-count">ප්‍රශ්නය {questionIndex + 1} / {regularQuestions.length}</span>
                 <img src={question.image} alt={question.imageAlt} />
