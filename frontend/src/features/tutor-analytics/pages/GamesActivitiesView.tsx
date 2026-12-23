@@ -3,7 +3,7 @@ import signAImage from "../Images/Sign අ_1.png"
 import signAaImage from "../Images/Sing ආ_2.png"
 import mangoImage from "../Images/Mango.png"
 import hoppersImage from "../Images/Hoppers.png"
-import schoolgirlImage from "../Images/my-progress/student-girl.png"
+import playBannerImage from "../Images/Banner_Play_game.png"
 import robotImage from "../Images/AI robot 1.png"
 import "./GamesActivitiesView.css"
 
@@ -108,7 +108,7 @@ const gameCards: {
   },
   {
     id: "match",
-    title: "පින්තූරය හා අකුර ගළපන්න",
+    title: "අකුර ගළපන්න",
     description: "හුරුපුරුදු පින්තූරයක නමට ගැළපෙන අකුර සොයන්න.",
     image: mangoImage,
     imageAlt: "",
@@ -511,28 +511,12 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
         </>
       ) : (
         <>
-          <header className="games-page-heading">
-            <div>
-              <span className="games-page-kicker">OMNISIGN SL · ඉගෙනුමට සතුට</span>
-              <h1>ක්‍රීඩා හා කටයුතු</h1>
-              <p>සෙල්ලම් කරන ගමන් සංඥා භාෂාව ඉගෙන ගනිමු!</p>
-            </div>
-            <span className="games-heading-sticker" aria-hidden="true">✦</span>
-          </header>
 
-          <section className="games-welcome-banner" aria-label="ක්‍රීඩා පිළිගැනීම">
-            <span className="games-cloud games-cloud--one" aria-hidden="true" />
-            <span className="games-cloud games-cloud--two" aria-hidden="true" />
-            <img className="games-welcome-girl" src={schoolgirlImage} alt="සතුටින් ඉගෙන ගන්නා සිසුවිය" />
-            <div className="games-welcome-copy">
-              <span>අදත් අලුත් දෙයක් ඉගෙන ගමු!</span>
-              <h2>එන්න, විනෝදයෙන් සංඥා ඉගෙන ගනිමු!</h2>
-              <p>බලන්න · තෝරන්න · තරු දිනාගන්න</p>
-            </div>
-            <img className="games-welcome-robot" src={robotImage} alt="OmniSign හි AI මිතුරා" />
-            <span className="games-greenery games-greenery--left" aria-hidden="true" />
-            <span className="games-greenery games-greenery--right" aria-hidden="true" />
-          </section>
+          <img
+            className="games-welcome-banner-image"
+            src={playBannerImage}
+            alt="අදත් අලුත් දෙයක් ඉගෙන ගමු! එන්න, විනෝදයෙන් සංඥා ඉගෙන ගනිමු! බලන්න · තෝරන්න · තරු දිනාගන්න"
+          />
 
           <section className="games-card-grid" aria-label="ඉගෙනුම් ක්‍රීඩා">
             {gameCards.map((game, index) => (
@@ -541,15 +525,12 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
                   <span>ක්‍රීඩාව 0{index + 1}</span>
                   <span className="games-card-sparkle" aria-hidden="true">✦</span>
                 </div>
+                <h2>{game.title}</h2>
                 <div className="games-card-art">
                   <img src={game.image} alt={game.imageAlt} />
                   {game.id === "quiz" && <span className="games-question-mark" aria-hidden="true">?</span>}
                 </div>
-                <h2>{game.title}</h2>
                 <p>{game.description}</p>
-                {game.id === "challenge" && (
-                  <span className="games-card-progress-pill">අද {dailyCompletedCount}/{dailyChallenges.length} සම්පූර්ණයි</span>
-                )}
                 <button className="games-play-button" type="button" onClick={() => openGame(game.id)}>
                   සෙල්ලම් කරමු <span aria-hidden="true">→</span>
                 </button>
