@@ -1,0 +1,20 @@
+# Local automated tests and their configuration remain on the development machine.
+/playwright.config.ts
+/src/features/gaze-interaction/tests/
+/test-results/
+/playwright-report/
+/coverage/
+/screenshots/
+/test-artifacts/
+# Historical milestone/diagnostic reports stay local; application guides are retained.
+/src/features/gaze-interaction/*.md
+!/src/features/gaze-interaction/README.md
+!/src/features/gaze-interaction/DEVELOPMENT.md
+# Never commit local exports, personal calibration records, datasets or secrets.
+/gaze-exports/
+/local-calibrations/
+/research-results/
+/datasets/
+.env
+.env.*
+!.env.example

@@ -1,0 +1,8 @@
+.head-gaze-validation { position: absolute; inset: 0; z-index: 12; background: #10242e; color: #fff; }
+.head-gaze-card { position: absolute; inset: 1rem; overflow: auto; padding: 1rem; background: #17313d; }
+.head-gaze-card table { border-collapse: collapse; font-size: .8rem; width: 100%; }
+.head-gaze-card th, .head-gaze-card td { border: 1px solid #7897a6; padding: .35rem; text-align: left; }
+.head-gaze-validation button { margin: .25rem; padding: .45rem; }
+.head-gaze-controls { position: absolute; bottom: 0; left: 0; right: 0; max-height: 36%; overflow: auto; text-align: center; padding: .3rem; background: #17313d; box-sizing: border-box; font-size: .85rem; }
+.head-gaze-controls-top { bottom: auto; top: 0; }
+.head-gaze-controls p { margin: .25rem; }

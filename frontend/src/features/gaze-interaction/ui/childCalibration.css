@@ -1,0 +1,39 @@
+.calibration-surface.adventure.smart-child { font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", system-ui, sans-serif; color: #173d46; }
+.smart-child .child-card { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: .6rem; width: min(50rem, calc(100% - 1.5rem)); max-height: 43%; overflow: auto; box-sizing: border-box; border-radius: 1.3rem; background: #fffdf7f5; border: 2px solid #b5c9ae; padding: .8rem; text-align: center; }
+.smart-child .child-card.child-welcome { top: 50%; bottom: auto; transform: translate(-50%,-50%); max-height: 90%; }
+.smart-child h1 { font-size: clamp(1.8rem,4vw,3rem); line-height: 1.6; margin: .2rem; }
+.smart-child .child-instruction { font-size: clamp(1.45rem,2.5vw,2rem); line-height: 1.9; margin: .2rem .3rem .5rem; overflow-wrap: anywhere; }
+.smart-child button { min-width: 6.5rem; min-height: 64px; font-size: 1.2rem; line-height: 1.8; padding: .6rem 1rem; margin: .25rem; }
+.smart-child .child-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; }
+.smart-child progress { display: block; width: 70%; height: 16px; margin: .6rem auto; accent-color: #527c5c; }
+.smart-child .adventure-friend { width: 160px; height: 125px; }
+.smart-child .child-arrow { width: 80px; height: 75px; }
+.smart-child .child-demo { display:flex; align-items:center; justify-content:center; }
+.smart-child .teacher-placeholder { text-align:center; }
+.smart-child video { width: min(100%, 28rem); max-height: 35vh; }
+.smart-child .child-quiet-heading {position:absolute;z-index:3;top:0;left:0;right:0;text-align:center;max-height:19%;overflow:auto;background:#fffdf7ee;}
+.smart-child .child-quiet-heading progress {margin:.1rem auto;height:12px;}
+.smart-child .child-quiet-actions {position:absolute;z-index:3;bottom:0;left:0;right:0;max-height:24%;overflow:auto;background:#fffdf7ee;}
+.smart-child .learner-calibration-progress {display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;font-size:1.1rem;}
+.smart-child .learner-calibration-progress progress {width:clamp(7rem,18vw,14rem);accent-color:#4d844a;}
+.smart-child .calibration-target {z-index:2;}
+.smart-child .child-welcome .adventure-friend {animation:none;}
+@media(prefers-reduced-motion:reduce){.smart-child .child-demo .adventure-friend {animation:none;}}
+.smart-child .child-help { max-height: 85%; top: 50%; bottom:auto; transform:translate(-50%,-50%); }
+.smart-researcher { position:absolute; inset:1rem; z-index:5; overflow:auto; padding:1rem; background:#fffdf7; color:#173d46; font: 1rem/1.5 system-ui,sans-serif; }
+.smart-researcher label { display:block; margin:.6rem 0; }.smart-researcher pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto;}
+.smart-researcher button {min-height:44px;margin:.25rem;padding:.4rem;}.smart-researcher input {font:inherit;max-width:14rem;}
+.smart-researcher .adventure-workflow {position:sticky;top:0;z-index:6;background:#fffdf7;border:2px solid #b5c9ae;border-radius:.7rem;padding:.5rem;}
+.smart-child .child-start {display:flex;flex-direction:column;align-items:center;gap:1rem;}
+.smart-child .child-start .scene-butterfly {position:relative;width:150px;height:150px;}
+.smart-child .child-start button {min-width:min(240px,100%);min-height:80px;font-size:1.6rem;white-space:normal;}
+.assistance-request {max-width:48rem;margin:auto;padding:1rem;border:3px solid #356c52;border-radius:1rem;background:#fffdf7;}
+.assistance-request p {font-size:1.1rem;line-height:1.9;}
+@media(max-height:550px),(max-width:600px){ .smart-child .child-instruction {font-size:1.2rem;line-height:1.8;}.smart-child button {min-height:56px;font-size:1rem;min-width:5rem;padding:.3rem .5rem;}.smart-child .adventure-friend {width:90px;height:70px;} }
+
+/* Strategy C reserves this exact band in calibrationSurface.ts. It must never
+   wash out a low target. Independent flower coordinates remain unchanged. */
+.smart-child[data-hybrid-surface="true"] .child-quiet-actions {height:128px;max-height:128px;box-sizing:border-box;background:transparent;align-content:center;align-items:center;flex-wrap:nowrap;padding:4px;overflow:auto;}
+.smart-child[data-hybrid-surface="true"][data-control-edge="top"] .child-quiet-actions {top:0;bottom:auto;}
+.smart-child[data-hybrid-surface="true"] .child-quiet-actions button {min-width:0;max-width:220px;flex:1 1 0;padding:.3rem;font-size:clamp(.85rem,1.5vw,1.2rem);}
+.smart-child[data-hybrid-surface="true"] .hybrid-reengagement {position:absolute;top:0;bottom:auto;left:0;right:0;height:24px;margin:0;background:transparent;font-size:1rem;line-height:24px;}

@@ -1,0 +1,13 @@
+.focused-head-diagnostic {box-sizing:border-box;width:min(1100px,96vw);max-width:96vw;max-height:94dvh;border:2px solid #356c52;border-radius:1rem;background:#fffdf7;color:#17313d;padding:1.2rem;font:1rem/1.7 "Noto Sans Sinhala","Iskoola Pota",sans-serif;overflow:auto;}
+.focused-head-diagnostic::backdrop {background:#152f3dbb;}
+.focused-head-diagnostic header,.diagnostic-actions {display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;justify-content:space-between;}
+.focused-head-diagnostic button,.focused-head-diagnostic select {font:inherit;min-height:48px;padding:.5rem .8rem;white-space:normal;}
+.focused-head-diagnostic label {display:block;margin:.5rem 0;}
+.diagnostic-guidance {display:grid;grid-template-columns:minmax(100px,.6fr) minmax(0,1fr);gap:1rem;align-items:center;}
+.diagnostic-guidance .scene-avatar {width:100%;height:200px;}
+.diagnostic-guidance .head-alignment {max-width:600px;}
+.diagnostic-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.8rem;}
+.diagnostic-facts dt {font-weight:bold;}.diagnostic-facts dd {margin:0;overflow-wrap:anywhere;}.diagnostic-facts p {margin:.2rem 0;}
+.diagnostic-conflict {padding:.8rem;border:3px solid #9b6416;background:#fff0c5;}
+.focused-head-diagnostic pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;max-height:40vh;overflow:auto;}
+@media(max-width:600px){.diagnostic-guidance{grid-template-columns:1fr;}.diagnostic-guidance .scene-avatar{height:110px;}.focused-head-diagnostic{padding:.6rem;}}

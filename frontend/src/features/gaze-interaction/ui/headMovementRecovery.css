@@ -1,0 +1,8 @@
+.head-movement-recovery{position:fixed;inset:8px auto auto 50%;transform:translateX(-50%);z-index:20000;width:min(430px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;padding:12px;background:#fffdf7;border:3px solid #e9ad32;border-radius:18px;box-shadow:0 5px 25px #16362b44;font-family:system-ui,"Noto Sans Sinhala",sans-serif}.head-movement-recovery h2{font-size:1.3rem;margin:0}.head-movement-recovery p{font-size:1.2rem;margin:8px 0}.head-movement-recovery pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.head-movement-recovery .alignment-preview{max-height:28vh}
+
+.head-movement-recovery[data-movement-zone="red"]{border-color:#c93636}.head-movement-recovery[data-movement-zone="green"]{border-color:#208342}
+.head-movement-recovery[data-movement-zone="amber"]{inset:8px 8px auto auto;transform:none;width:min(290px,36vw)}
+@media(max-width:600px){.head-movement-recovery[data-movement-zone="amber"]{width:45vw;padding:6px}.head-movement-recovery[data-movement-zone="amber"] .alignment-preview{max-height:16vh}}
+
+/* Guidance must not steal elementFromPoint hits from eligible underlying cards. */
+.head-movement-recovery[data-movement-zone="amber"],.head-movement-recovery[data-movement-zone="amber"] *{pointer-events:none}

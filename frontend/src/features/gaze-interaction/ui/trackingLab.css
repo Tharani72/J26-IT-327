@@ -1,0 +1,20 @@
+.gaze-lab { max-width: 880px; margin: 2rem auto; padding: 1.5rem; border: 1px solid #8b9ca5; border-radius: 12px; color: #172d36; background: #f5fafb; }
+.gaze-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
+.gaze-controls button { padding: .7rem 1rem; cursor: pointer; }
+.gaze-controls button:disabled { cursor: default; }
+.gaze-preview { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #10252f; overflow: hidden; }
+.gaze-preview video, .gaze-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.gaze-mirrored { transform: scaleX(-1); }
+.gaze-overlay { pointer-events: none; }
+.gaze-lab dt { font-weight: bold; }
+.gaze-lab dd { margin: .2rem 0 .8rem; }
+.gaze-lab [role=alert] { color: #9b1726; font-weight: bold; }
+.head-validation { margin-top: 1.5rem; border-top: 2px solid #1764aa; padding-top: 1rem; }
+.head-position-map { display: block; width: 100%; max-height: 220px; background: #e4edf2; }
+.head-validation-graphs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .5rem; }
+.head-validation-graphs figure { margin: 0; padding: .5rem; border: 1px solid #8b9ca5; overflow: hidden; }
+.head-validation-graphs svg { width: 100%; display: block; }
+.head-validation-instruction { font-size: 1.2rem; font-weight: bold; padding: 1rem; background: #e4edf2; }
+.head-validation table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.head-validation th, .head-validation td { padding: .35rem; border: 1px solid #8b9ca5; text-align: left; }
+.head-validation pre { white-space: pre-wrap; overflow-wrap: anywhere; }

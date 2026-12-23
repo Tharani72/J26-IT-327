@@ -1,0 +1,6 @@
+.head-landmark-debug { border: 1px solid #628796; padding: .75rem; margin: 1rem 0; border-radius: 8px; font-size: .85rem; overflow-x: auto; }
+.head-landmark-debug h3 { margin: .25rem 0; }
+.head-landmark-debug table { border-collapse: collapse; width: 100%; }
+.head-landmark-debug th, .head-landmark-debug td { border: 1px solid #8da5af; padding: .35rem; }
+.head-landmark-debug-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.head-native-map { display: block; width: 100%; height: 220px; background: #314b56; margin-top: .5rem; }

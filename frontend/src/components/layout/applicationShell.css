@@ -1,0 +1,31 @@
+.omnisign-app {--ink:#173d46;--paper:#f4f8f2;--accent:#256b60;background:var(--paper);color:var(--ink);min-height:100vh;font-family:"Noto Sans Sinhala","Nirmala UI","Iskoola Pota",system-ui,sans-serif;line-height:1.8;}
+.omnisign-app * {box-sizing:border-box;min-width:0;}
+.omnisign-app [hidden] {display:none!important;}
+.app-header {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem max(1rem,calc((100% - 1200px)/2));background:white;border-bottom:1px solid #ccddd2;flex-wrap:wrap;}
+.brand {font-size:1.65rem;font-weight:800;color:var(--ink);text-decoration:none;}
+.app-header nav,.teacher-navigation,.report-actions {display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;}
+.omnisign-app a {color:var(--accent);}.app-header nav a,.teacher-navigation a {padding:.6rem;text-decoration:none;border-radius:.6rem;}
+.omnisign-app [aria-current=page] {background:#d8ebdf;font-weight:bold;}
+.teacher-navigation {padding:1rem;max-width:1240px;margin:auto;}
+.app-main {max-width:1240px;margin:auto;padding:1rem clamp(.75rem,3vw,2rem) 3rem;}
+.app-main h1 {font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.6;}
+.omnisign-app button,.omnisign-app select {font:inherit;max-width:100%;}
+.omnisign-app button {min-height:48px;padding:.6rem 1rem;border:1px solid #789d8a;border-radius:.7rem;background:white;color:var(--ink);cursor:pointer;}
+.omnisign-app button:disabled {cursor:not-allowed;color:#53665e;background:#e7ede9;}
+.omnisign-app :focus-visible {outline:3px solid #7951aa;outline-offset:3px;}
+.activity-grid,.summary-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;}
+.omnisign-app .activity-tile {min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:1.5rem;font-size:1.25rem;box-shadow:0 4px 10px #153b2910;}
+.activity-icon {font-size:3.5rem;line-height:1.2;}.activity-tile strong {font-size:1.4rem;}
+.app-card {background:white;padding:clamp(.8rem,2vw,1.4rem);border:1px solid #ccddd2;border-radius:1rem;margin:1rem 0;overflow-wrap:anywhere;}
+.app-card summary {font-weight:bold;cursor:pointer;padding:.5rem 0;}.app-card h3 {margin-top:0;}
+.summary-number {font-size:2.4rem;}.facts-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1rem;}.facts-grid dt {font-weight:bold;}.facts-grid dd {margin:0;}
+.session-picker {display:flex;flex-direction:column;gap:.5rem;margin:1rem 0;}.session-picker select {padding:.7rem;white-space:normal;width:100%;}
+.report-id {overflow-wrap:anywhere;font: .85rem/1.6 ui-monospace,monospace;}.table-scroll {overflow:auto;max-width:100%;margin:.5rem 0;}.table-scroll table {width:100%;border-collapse:collapse;min-width:900px;overflow-wrap:normal;word-break:normal;}.table-scroll th,.table-scroll td {padding:.7rem;border:1px solid #dce6df;text-align:left;vertical-align:top;}
+.storage-status {padding:.7rem;border-left:4px solid #478266;background:#e7f3e8;margin:.5rem 0;}.storage-error {border-color:#ab403e;background:#ffeded;}.danger {border-color:#a95252!important;}.role-note {font-size:.9rem;}
+.app-help {position:fixed;inset:15% max(1rem,calc((100vw - 600px)/2));z-index:1000;background:#fffdf7;border:3px solid #40785c;border-radius:1rem;padding:2rem;overflow:auto;box-shadow:0 0 0 100vmax #102d3988;}.app-help button {margin:.4rem;}
+.research-tabs {display:flex;flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:4;background:#f5fafb;padding:.5rem;}
+.teacher-help summary {font-size:1.15rem;line-height:1.9;cursor:pointer;min-height:48px;}
+.teacher-help p {font-size:1.1rem;line-height:2;max-width:70ch;}
+.help-step {display:inline-grid;place-items:center;border:2px solid #356c52;border-radius:50%;width:2.4rem;height:2.4rem;}
+.teacher-camera-status {display:flex;gap:1rem;flex-wrap:wrap;}.app-main .gaze-lab {max-width:100%;margin:1rem 0;}.teacher-camera .gaze-preview {max-width:680px;}
+@media(max-width:600px){.app-header{padding:.75rem;}.teacher-navigation{gap:.15rem;padding:.5rem;}.teacher-navigation a{padding:.4rem;font-size:.95rem;}.activity-grid{grid-template-columns:1fr 1fr;}.omnisign-app .activity-tile{min-height:190px;padding:.65rem;font-size:1rem;}.activity-tile strong{font-size:1.1rem;}.app-help{inset:8% .75rem;padding:1rem;}}

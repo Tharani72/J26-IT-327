@@ -1,0 +1,14 @@
+.live-gaze-surface { position: absolute; inset: 0; margin: 0; padding: 0; z-index: 10; background-color: #112731; color: #fff; overflow: hidden; pointer-events: none; }
+.live-gaze-grid { background-image: linear-gradient(#8db6c53d 1px, transparent 1px), linear-gradient(90deg, #8db6c53d 1px, transparent 1px); background-size: 10% 10%; }
+.live-gaze-panel { position: absolute; left: .75rem; top: .75rem; max-width: min(30rem, calc(100% - 3rem)); max-height: calc(100% - 3rem); overflow: auto; padding: .7rem; font-size: .8rem; background: #183a48ed; border: 1px solid #91adbc; border-radius: 8px; pointer-events: auto; z-index: 3; }
+.live-gaze-panel h2 { margin: .2rem 0; font-size: 1rem; }
+.live-gaze-panel p { margin: .4rem 0; }
+.live-gaze-panel label { display: block; margin: .35rem 0; }
+.live-gaze-pointer { position: absolute; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; outline: 2px solid #07171c; background: #00e6d0; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }
+.live-gaze-pointer.live-gaze-bounded { background: #ff941f; border-style: dashed; outline: 3px solid #000; }
+.live-gaze-guides { position: absolute; inset: 0; pointer-events: none; }
+.live-gaze-guide { position: absolute; width: 90px; height: 90px; transform: translate(-50%, -50%); border: 2px solid #7fa4b6; border-radius: 15px; display: grid; place-items: center; font-size: 2rem; color: #a5c5d3; pointer-events: none; }
+.live-gaze-debug { margin-top: .6rem; border-top: 1px solid #7195a4; padding-top: .4rem; }
+.live-gaze-debug table { font-size: .7rem; border-collapse: collapse; }
+.live-gaze-debug td, .live-gaze-debug th { border: 1px solid #7195a4; padding: .2rem; }
+.live-gaze-debug details { overflow-x: auto; }
