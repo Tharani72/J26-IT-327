@@ -711,9 +711,10 @@
   padding: clamp(12px, 2.2vw, 24px);
   isolation: isolate;
   border-color: #dcebf1;
+  background-color: #75d3f5;
   background-image: url("../Images/Win_BG.png");
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
 }
 
@@ -788,76 +789,105 @@
   z-index: 2;
   display: flex;
   box-sizing: border-box;
-  width: min(100%, 680px);
+  width: min(100%, 520px);
   align-items: center;
   flex-direction: column;
-  padding: clamp(18px, 2.5vw, 30px);
+  padding: clamp(15px, 1.7vw, 22px);
   border: 1px solid #e2edf6;
-  border-radius: 26px;
+  border-radius: 24px;
   background: #ffffff;
   box-shadow: 0 16px 42px rgba(40, 77, 121, 0.16);
   text-align: center;
 }
 
-.games-result-celebration-star {
-  display: grid;
-  width: 82px;
-  height: 82px;
-  flex: 0 0 82px;
-  place-items: center;
-  margin-bottom: 8px;
-  border-radius: 26px;
-  background: linear-gradient(145deg, #fff8dc, #fff0ad);
+.games-result-top-stars {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
   color: #f2b72c;
   font-family: Arial, sans-serif;
-  font-size: 68px;
   line-height: 1;
-  text-shadow: 0 5px 13px rgba(222, 159, 19, 0.22);
-  box-shadow: 0 8px 18px rgba(231, 178, 44, 0.16);
+  text-shadow: 0 3px 8px rgba(222, 159, 19, 0.2);
+}
+
+.games-result-top-star {
+  display: block;
+  font-size: 21px;
   animation: games-result-star-pop 900ms cubic-bezier(0.2, 1.35, 0.4, 1) both;
 }
+
+.games-result-top-star:first-child,
+.games-result-top-star:last-child { font-size: 17px; }
+.games-result-top-star:first-child { animation-delay: 90ms; }
+.games-result-top-star:last-child { animation-delay: 180ms; }
 
 .games-result-celebration-card h2 {
   margin: 0;
   color: #203b78;
-  font-size: clamp(24px, 2.7vw, 34px);
+  font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 900;
   line-height: 1.2;
 }
 
 .games-result-celebration-subtitle {
-  margin: 5px 0 0;
-  color: #5f7895;
-  font-size: clamp(15px, 1.5vw, 19px);
-  font-weight: 700;
+  margin: 6px 0 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #eaf8ec;
+  color: #4d7f5d;
+  font-size: clamp(13px, 1.3vw, 16px);
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .games-result-score-block {
   display: flex;
   align-items: center;
   flex-direction: column;
-  margin-top: 13px;
+  margin-top: 10px;
 }
 
 .games-result-score-block > span {
   color: #6c7e99;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
 }
 
 .games-result-celebration-score {
   margin-top: 1px;
   color: #3478d8;
-  font-size: clamp(42px, 5.5vh, 60px);
+  font-size: clamp(36px, 4.8vh, 52px);
+  line-height: 1;
   animation: games-result-score-bounce 900ms cubic-bezier(0.22, 1.25, 0.36, 1) 180ms both;
 }
 
+.games-result-score-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.games-result-score-laurel {
+  width: 34px;
+  height: 48px;
+  flex: 0 0 34px;
+  overflow: visible;
+}
+
+.games-result-score-laurel--right { transform: scaleX(-1); }
+.games-result-score-laurel-stem { stroke: #d3a32b; stroke-width: 2.4; stroke-linecap: round; }
+.games-result-score-laurel-leaf { fill: #e5b642; stroke: #c9941b; stroke-width: 1; stroke-linejoin: round; }
+
 .games-result-celebration-stats {
   display: grid;
-  width: min(100%, 540px);
+  width: min(100%, 440px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 9px;
 }
 
 .games-result-stat {
@@ -865,46 +895,98 @@
   min-width: 0;
   align-items: center;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 8px;
-  border: 1px solid #e8eef4;
-  border-radius: 15px;
+  gap: 5px;
+  padding: 9px 6px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  box-shadow: 0 5px 12px rgba(38, 67, 111, 0.1);
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.games-result-stat--correct { background: #effaf2; }
-.games-result-stat--mistakes { background: #fff3ec; }
-.games-result-stat--stars { background: #fff8e1; }
+.games-result-stat--correct {
+  border-color: #74c995;
+  background: #d9f8e7;
+  box-shadow: 0 5px 12px rgba(45, 153, 92, 0.14);
+}
 
-.games-result-stat > span {
-  color: #687b94;
+.games-result-stat--mistakes {
+  border-color: #e994a3;
+  background: #ffe1e6;
+  box-shadow: 0 5px 12px rgba(202, 85, 109, 0.14);
+}
+
+.games-result-stat--stars {
+  border-color: #dfbd52;
+  background: #fff1bd;
+  box-shadow: 0 5px 12px rgba(193, 145, 20, 0.16);
+}
+
+.games-result-stat:hover { transform: translateY(-3px); }
+.games-result-stat--correct:hover { box-shadow: 0 8px 16px rgba(45, 153, 92, 0.2); }
+.games-result-stat--mistakes:hover { box-shadow: 0 8px 16px rgba(202, 85, 109, 0.2); }
+.games-result-stat--stars:hover { box-shadow: 0 8px 16px rgba(193, 145, 20, 0.22); }
+
+.games-result-stat-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.games-result-stat-icon svg { width: 18px; height: 18px; }
+.games-result-stat--correct .games-result-stat-icon { color: #238a53; }
+.games-result-stat--mistakes .games-result-stat-icon { color: #cc536b; }
+.games-result-stat--stars .games-result-stat-icon { color: #be8811; }
+
+.games-result-stat-label {
+  color: #40516b;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
 }
 
 .games-result-stat > strong {
   color: #263e70;
   font-family: Arial, sans-serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
 }
 
-.games-result-stat--stars > strong { color: #d99e15; }
+.games-result-stat--correct > strong { color: #237a4d; }
+.games-result-stat--mistakes > strong { color: #b84259; }
+.games-result-stat--stars > strong { color: #a8770e; }
 
 .games-result-earned-points {
-  margin: 9px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 0;
   color: #677a96;
   font-size: 11px;
   font-weight: 800;
 }
 
+.games-result-earned-points svg { width: 16px; height: 16px; color: #d99e15; }
+
 .games-result-celebration-actions {
-  margin-top: 14px;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin-top: 12px;
 }
 
 .games-result-celebration-actions > button {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  gap: 7px;
   transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
 }
+
+.games-result-celebration-actions > button svg { width: 16px; height: 16px; flex: 0 0 16px; }
 
 .games-result-celebration-actions > button:hover {
   transform: translateY(-2px);
@@ -919,7 +1001,7 @@
   animation: games-result-perfect-card 1.1s ease-out 280ms both;
 }
 
-.games-result-card--celebration.is-perfect .games-result-celebration-star {
+.games-result-card--celebration.is-perfect .games-result-top-star {
   animation: games-result-perfect-star 1.2s cubic-bezier(0.2, 1.35, 0.4, 1) both;
 }
 
@@ -932,7 +1014,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px 24px 60px;
+    padding: 12px 24px;
   }
 }
 
@@ -1049,23 +1131,34 @@
   .games-challenge-item { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; padding: 11px; }
   .games-challenge-index { width: 34px; height: 34px; }
   .games-result-card--celebration { padding: 10px; }
-  .games-result-celebration-card { padding: 16px 12px; border-radius: 22px; }
-  .games-result-celebration-star { width: 66px; height: 66px; flex-basis: 66px; border-radius: 22px; font-size: 54px; }
-  .games-result-celebration-stats { gap: 6px; }
-  .games-result-stat { padding: 8px 4px; }
-  .games-result-stat > span { font-size: 9px; }
+  .games-result-celebration-card { padding: 13px 10px; border-radius: 20px; }
+  .games-result-top-stars { height: 26px; gap: 6px; margin-bottom: 4px; }
+  .games-result-top-star { font-size: 18px; }
+  .games-result-top-star:first-child,
+  .games-result-top-star:last-child { font-size: 15px; }
+  .games-result-celebration-card h2 { font-size: clamp(19px, 5vw, 23px); }
+  .games-result-celebration-subtitle { font-size: 13px; }
+  .games-result-celebration-score { font-size: 36px; }
+  .games-result-score-display { gap: 5px; }
+  .games-result-score-laurel { width: 26px; height: 38px; flex-basis: 26px; }
+  .games-result-celebration-stats { gap: 5px; }
+  .games-result-stat { padding: 7px 3px; }
+  .games-result-stat-label { font-size: 9px; }
   .games-result-celebration-actions { width: 100%; flex-direction: column; }
   .games-result-celebration-actions > button { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .games-card,
+  .games-result-stat,
   .games-play-button,
   .games-primary-button,
   .games-answer-option,
   .games-round-progress span {
     transition: none;
   }
+
+  .games-result-stat:hover { transform: none; }
 
   .games-result-card--celebration .games-result-confetti {
     display: none;
@@ -1075,7 +1168,7 @@
     animation: none;
   }
 
-  .games-result-card--celebration .games-result-celebration-star,
+  .games-result-card--celebration .games-result-top-star,
   .games-result-card--celebration .games-result-celebration-card,
   .games-result-card--celebration .games-result-celebration-score {
     animation: none;

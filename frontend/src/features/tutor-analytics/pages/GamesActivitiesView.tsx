@@ -201,7 +201,7 @@ function saveAchievements(studentId: string, state: GamesAchievementState) {
   }
 }
 
-function GameIcon({ name }: { name: "star" | "games" | "points" | "back" | "check" }) {
+function GameIcon({ name }: { name: "star" | "games" | "points" | "back" | "check" | "cross" | "restart" }) {
   const common = {
     width: 22,
     height: 22,
@@ -226,7 +226,30 @@ function GameIcon({ name }: { name: "star" | "games" | "points" | "back" | "chec
   if (name === "check") {
     return <svg {...common}><path d="m5 12 4 4L19 6" /></svg>
   }
+  if (name === "cross") {
+    return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" /></svg>
+  }
+  if (name === "restart") {
+    return <svg {...common}><path d="M20 7v5h-5" /><path d="M19 12a7 7 0 1 1-2-4.9L20 12" /></svg>
+  }
   return <svg {...common}><path d="m15 18-6-6 6-6" /><path d="M9 12h12" /></svg>
+}
+
+function ResultLaurel({ side }: { side: "left" | "right" }) {
+  return (
+    <svg className={`games-result-score-laurel games-result-score-laurel--${side}`} viewBox="0 0 54 80" fill="none" aria-hidden="true">
+      <path className="games-result-score-laurel-stem" d="M46 75C31 61 21 42 15 12" />
+      <path className="games-result-score-laurel-leaf" d="M18 25c-8-2-12-7-13-14 8 1 13 5 16 12" />
+      <path className="games-result-score-laurel-leaf" d="M21 34c-8 1-14-2-18-8 7-3 14-1 19 4" />
+      <path className="games-result-score-laurel-leaf" d="M25 44c-8 3-15 1-20-4 7-4 14-3 20 1" />
+      <path className="games-result-score-laurel-leaf" d="M30 54c-7 4-14 4-20 0 6-5 13-5 19-2" />
+      <path className="games-result-score-laurel-leaf" d="M36 64c-6 6-13 7-20 4 5-7 12-8 19-6" />
+      <path className="games-result-score-laurel-leaf" d="M16 24c2-8 7-12 14-13-1 8-5 13-12 16" />
+      <path className="games-result-score-laurel-leaf" d="M21 36c4-7 10-10 17-9-3 8-8 12-16 13" />
+      <path className="games-result-score-laurel-leaf" d="M26 48c5-7 11-9 18-7-4 8-10 11-17 11" />
+      <path className="games-result-score-laurel-leaf" d="M32 60c6-6 13-7 19-3-5 7-11 9-18 7" />
+    </svg>
+  )
 }
 
 function gameName(gameId: GameId) {
@@ -490,33 +513,44 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
                   <span className="games-result-floating-sparkle games-result-floating-sparkle--three" aria-hidden="true">✦</span>
                   <span className="games-result-floating-sparkle games-result-floating-sparkle--four" aria-hidden="true">✧</span>
                   <div className="games-result-celebration-card">
-                    <span className="games-result-celebration-star" aria-hidden="true">★</span>
+                    <div className="games-result-top-stars" aria-hidden="true">
+                      <span className="games-result-top-star">★</span>
+                      <span className="games-result-top-star games-result-top-star--center">★</span>
+                      <span className="games-result-top-star">★</span>
+                    </div>
                     <h2>සුපිරි වැඩක්! 🎉</h2>
                     <p className="games-result-celebration-subtitle">ඔයා ඉතාමත් දක්ෂයි!</p>
                     <div className="games-result-score-block">
                       <span>ඔයාගේ ලකුණු</span>
-                      <strong className="games-result-score games-result-celebration-score">
-                        {correctAnswers} / {regularQuestions.length}
-                      </strong>
+                      <div className="games-result-score-display">
+                        <ResultLaurel side="left" />
+                        <strong className="games-result-score games-result-celebration-score">
+                          {correctAnswers} / {regularQuestions.length}
+                        </strong>
+                        <ResultLaurel side="right" />
+                      </div>
                     </div>
                     <div className="games-result-celebration-stats">
                       <div className="games-result-stat games-result-stat--correct">
-                        <span>නිවැරදි පිළිතුරු</span>
+                        <span className="games-result-stat-icon"><GameIcon name="check" /></span>
+                        <span className="games-result-stat-label">නිවැරදි පිළිතුරු</span>
                         <strong>{correctAnswers}</strong>
                       </div>
                       <div className="games-result-stat games-result-stat--mistakes">
-                        <span>වැරදි පිළිතුරු</span>
+                        <span className="games-result-stat-icon"><GameIcon name="cross" /></span>
+                        <span className="games-result-stat-label">වැරදි පිළිතුරු</span>
                         <strong>{regularQuestions.length - correctAnswers}</strong>
                       </div>
                       <div className="games-result-stat games-result-stat--stars">
-                        <span>ලැබුණු තරු</span>
+                        <span className="games-result-stat-icon"><GameIcon name="star" /></span>
+                        <span className="games-result-stat-label">ලැබුණු තරු</span>
                         <strong>{correctAnswers}</strong>
                       </div>
                     </div>
-                    <p className="games-result-earned-points">ලකුණු {correctAnswers * 10}</p>
+                    <p className="games-result-earned-points"><GameIcon name="points" /><span>ලකුණු {correctAnswers * 10}</span></p>
                     <div className="games-result-actions games-result-celebration-actions">
-                      <button className="games-primary-button" type="button" onClick={restartGame}>නැවත ක්‍රීඩා කරමු</button>
-                      <button className="games-secondary-button" type="button" onClick={returnToGames}>ක්‍රීඩා ලැයිස්තුවට</button>
+                      <button className="games-primary-button" type="button" onClick={restartGame}><GameIcon name="restart" />නැවත ක්‍රීඩා කරමු</button>
+                      <button className="games-secondary-button" type="button" onClick={returnToGames}><GameIcon name="games" />ක්‍රීඩා ලැයිස්තුවට</button>
                     </div>
                   </div>
                 </>
@@ -594,7 +628,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
                   <span>ක්‍රීඩාව 0{index + 1}</span>
                   <span className="games-card-sparkle" aria-hidden="true">✦</span>
                 </div>
-                <h2>{game.title}</h2>
+                {game.id !== "identify" && <h2>{game.title}</h2>}
                 <div className="games-card-art">
                   <img src={game.image} alt={game.imageAlt} />
                   {game.id === "quiz" && <span className="games-question-mark" aria-hidden="true">?</span>}
