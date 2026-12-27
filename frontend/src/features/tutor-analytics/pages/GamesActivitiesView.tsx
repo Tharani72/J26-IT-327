@@ -5,8 +5,14 @@ import identifyQuestionOneImage from "../Images/අ____1.png"
 import identifyQuestionTwoImage from "../Images/ආ______2.png"
 import mangoImage from "../Images/Mango.png"
 import hoppersImage from "../Images/Hoppers.png"
+import pictureMatchCardImage from "../Images/Game_3_picture_match.png"
 import playBannerImage from "../Images/Banner_Play_game.png"
 import robotImage from "../Images/AI robot 1.png"
+import PictureMatchingGame, {
+  type PictureMatchCompletionPayload,
+  type PictureMatchLevelResult,
+} from "./PictureMatchingGame"
+import { PICTURE_MATCH_LEVELS } from "./pictureMatchData"
 import "./GamesActivitiesView.css"
 
 type GameId = "identify" | "match" | "quiz" | "challenge"
@@ -34,6 +40,9 @@ type GamesAchievementState = {
   dailyChallengeProgress: {
     date: string
     completedChallengeIds: string[]
+  }
+  pictureMatchProgress?: {
+    completedLevelIds: string[]
   }
 }
 
@@ -123,9 +132,9 @@ const gameCards: {
   },
   {
     id: "quiz",
-    title: "ඉක්මන් ප්‍රශ්න",
-    description: "අත් සංඥා ගැන ප්‍රශ්න දෙකකට පිළිතුරු දෙන්න.",
-    image: signAaImage,
+    title: "පින්තූර ගළපමු",
+    description: "සමාන පින්තූර සහ ඒවාට අදාළ වචන නිවැරදිව ගළපන්න.",
+    image: pictureMatchCardImage,
     imageAlt: "",
     accent: "purple",
   },
@@ -153,6 +162,7 @@ function emptyAchievementState(): GamesAchievementState {
     totalPoints: 0,
     completedGameIds: [],
     dailyChallengeProgress: { date: localDateKey(), completedChallengeIds: [] },
+    pictureMatchProgress: { completedLevelIds: [] },
   }
 }
 
@@ -182,11 +192,18 @@ function readAchievements(studentId: string): GamesAchievementState {
         dailyChallenges.some((challenge) => challenge.id === id))
       : []
 
+    const validLevelIds = candidate.pictureMatchProgress?.completedLevelIds
+    const completedLevelIds = Array.isArray(validLevelIds)
+      ? [...new Set(validLevelIds.filter((id): id is string =>
+        PICTURE_MATCH_LEVELS.some((level) => level.id === id)))]
+      : []
+
     return {
       starsEarned: candidate.starsEarned as number,
       totalPoints: candidate.totalPoints as number,
       completedGameIds: [...new Set(candidate.completedGameIds.filter(isGameId))],
       dailyChallengeProgress: { date: localDateKey(), completedChallengeIds: [...new Set(challengeIds)] },
+      pictureMatchProgress: { completedLevelIds },
     }
   } catch {
     return emptyState
@@ -299,6 +316,33 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
     return true
   }
 
+  function completePictureMatchLevel(payload: PictureMatchCompletionPayload): PictureMatchLevelResult {
+    const currentCompleted = achievements.pictureMatchProgress?.completedLevelIds ?? []
+    if (currentCompleted.includes(payload.levelId)) {
+      return { addedStars: 0, addedPoints: 0, wasAlreadyCompleted: true }
+    }
+
+    const nextCompletedLevels = [...currentCompleted, payload.levelId]
+    const completedAllLevels = nextCompletedLevels.length >= payload.allLevelsCount
+    const completedGameIds = completedAllLevels
+      ? [...new Set([...achievements.completedGameIds, "quiz" as const])]
+      : achievements.completedGameIds
+
+    persistAchievements({
+      ...achievements,
+      starsEarned: achievements.starsEarned + payload.earnedStars,
+      totalPoints: achievements.totalPoints + payload.levelScore,
+      completedGameIds,
+      pictureMatchProgress: { completedLevelIds: nextCompletedLevels },
+    })
+
+    return {
+      addedStars: payload.earnedStars,
+      addedPoints: payload.levelScore,
+      wasAlreadyCompleted: false,
+    }
+  }
+
   function markGameFinished(gameId: GameId) {
     if (achievements.completedGameIds.includes(gameId)) return
     persistAchievements({
@@ -331,11 +375,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
     resetRound()
   }
 
-  const regularQuestions = activeGame === "identify"
-    ? identifyQuestions
-    : activeGame === "match"
-      ? pictureQuestions
-      : quizQuestions
+  const regularQuestions = activeGame === "identify" ? identifyQuestions : pictureQuestions
   const activeChallenge = dailyChallenges.find((challenge) => challenge.id === activeChallengeId) ?? null
   const question = activeGame === "challenge"
     ? activeChallenge?.question ?? null
@@ -402,7 +442,14 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
 
   return (
     <div className="games-activities-page">
-      {activeGame ? (
+      {activeGame === "quiz" ? (
+        <PictureMatchingGame
+          completedLevelIds={achievements.pictureMatchProgress?.completedLevelIds ?? []}
+          totalPoints={achievements.totalPoints}
+          onCompleteLevel={completePictureMatchLevel}
+          onReturnToGames={returnToGames}
+        />
+      ) : activeGame ? (
         <>
           <header className="games-active-header">
             <button className="games-back-button" type="button" onClick={returnToGames}>
@@ -410,7 +457,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
               ක්‍රීඩා ලැයිස්තුවට ආපසු
             </button>
             <div className="games-active-title">
-              {activeGame !== "identify" && <span>ක්‍රීඩා හා කටයුතු</span>}
+              {activeGame !== "identify" && activeGame !== "match" && <span>ක්‍රීඩා හා කටයුතු</span>}
               <h1>{gameName(activeGame)}</h1>
             </div>
             {activeGame !== "challenge" && !gameFinished && (
@@ -488,13 +535,13 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
             )
           ) : gameFinished ? (
             <section
-              className={activeGame === "identify"
+              className={activeGame === "identify" || activeGame === "match"
                 ? `games-result-card games-result-card--celebration${correctAnswers === regularQuestions.length ? " is-perfect" : ""}`
                 : "games-result-card"}
               role="status"
               aria-live="polite"
             >
-              {activeGame === "identify" ? (
+              {activeGame === "identify" || activeGame === "match" ? (
                 <>
                   <div className="games-result-confetti" aria-hidden="true">
                     {Array.from({ length: 28 }, (_, index) => (
@@ -558,7 +605,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
                 <>
                   <span className="games-result-icon"><GameIcon name="star" /></span>
                   <p className="games-section-kicker">හොඳින් කළා!</p>
-                  <h2>{activeGame === "quiz" ? "ඔබගේ ප්‍රශ්නාවලියේ ලකුණු" : "මේ වටයේ ප්‍රතිඵලය"}</h2>
+                  <h2>මේ වටයේ ප්‍රතිඵලය</h2>
                   <strong className="games-result-score">{correctAnswers}/{regularQuestions.length}</strong>
                   <p>නිවැරදි පිළිතුරු {correctAnswers}යි · ලකුණු {correctAnswers * 10}යි · තරු {correctAnswers}යි</p>
                   <div className="games-result-actions">
@@ -570,7 +617,11 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
             </section>
           ) : question ? (
             <section
-              className={activeGame === "identify" ? "games-question-panel games-question-panel--identify" : "games-question-panel"}
+              className={activeGame === "identify"
+                ? "games-question-panel games-question-panel--identify"
+                : activeGame === "match"
+                  ? "games-question-panel games-question-panel--match"
+                  : "games-question-panel"}
               aria-labelledby="games-question-title"
             >
               <div className="games-question-media">
@@ -580,7 +631,7 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
               </div>
               <div className="games-question-copy">
                 <span className="games-section-kicker">
-                  {activeGame === "quiz" ? "ඉක්මන් ප්‍රශ්නය" : activeGame === "match" ? "පින්තූරය බලන්න" : "අත් සංඥාව බලන්න"}
+                  {activeGame === "match" ? "පින්තූරය බලන්න" : "අත් සංඥාව බලන්න"}
                 </span>
                 <h2 id="games-question-title">{question.prompt}</h2>
                 <div className="games-round-progress" role="progressbar" aria-label="ක්‍රීඩා ප්‍රගතිය" aria-valuemin={0} aria-valuemax={regularQuestions.length} aria-valuenow={questionIndex + (selectedAnswer ? 1 : 0)}>
@@ -628,10 +679,9 @@ export default function GamesActivitiesView({ studentId }: { studentId: string }
                   <span>ක්‍රීඩාව 0{index + 1}</span>
                   <span className="games-card-sparkle" aria-hidden="true">✦</span>
                 </div>
-                {game.id !== "identify" && <h2>{game.title}</h2>}
+                <h2>{game.title}</h2>
                 <div className="games-card-art">
                   <img src={game.image} alt={game.imageAlt} />
-                  {game.id === "quiz" && <span className="games-question-mark" aria-hidden="true">?</span>}
                 </div>
                 <p>{game.description}</p>
                 <button className="games-play-button" type="button" onClick={() => openGame(game.id)}>

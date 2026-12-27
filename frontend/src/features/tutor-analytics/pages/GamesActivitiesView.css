@@ -394,6 +394,17 @@
   background-position: center;
 }
 
+.games-question-panel--match {
+  background-image: url("../Images/Game_2card_BG.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.games-question-panel--match .games-question-media > strong {
+  visibility: hidden;
+}
+
 .games-question-media {
   display: flex;
   min-width: 0;
