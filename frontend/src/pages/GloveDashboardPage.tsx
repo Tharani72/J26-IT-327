@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import Header from '../header_footer/Header';
+import Footer from '../header_footer/Footer';
 import GlovePracticeSession from '../features/smart-glove/GlovePracticeSession';
 import { fetchStudentProgressFromBackend } from '../services/smartGloveApi';
 import { gloveBle } from '../services/gloveBleService';
@@ -148,45 +150,57 @@ export default function GloveDashboardPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [hoveredLetterId, setHoveredLetterId] = useState<string | null>(null);
 
+  // Logged-in Student User
+  const [studentUser, setStudentUser] = useState<any>(null);
+
   // Live Glove Status
   const [gloveOnline, setGloveOnline] = useState(false);
   const [batteryLevel, setBatteryLevel] = useState<number>(0);
-
-  // Navigation View State
-  const [activeView, setActiveView] = useState<'dashboard' | 'testbench' | 'evaluation'>('dashboard');
 
   // Modal State
   const [showFitmentModal, setShowFitmentModal] = useState(false);
   const [fitmentStep, setFitmentStep] = useState<1 | 2 | 3>(1);
   const [isConnecting, setIsConnecting] = useState(false);
 
-  // Supabase Data Load & Realtime Sync
-  useEffect(() => {
-    const loadProgress = async () => {
-      try {
-        const res = await fetchStudentProgressFromBackend('kavisa-01');
-        if (res.success && res.data) {
-          setAlphabetList(prevList =>
-            prevList.map(letterItem => {
-              const saved = res.data.find((d: any) => d.letter_id === letterItem.id);
-              if (saved) {
-                return {
-                  ...letterItem,
-                  progress: saved.progress ?? letterItem.progress,
-                  stars: saved.stars ?? letterItem.stars,
-                };
-              }
-              return letterItem;
-            })
-          );
-        }
-      } catch (err) {
-        console.error("Backend progress fetch error:", err);
+  // Supabase / Backend Data Load
+  const loadProgress = useCallback(async (studentId: string) => {
+    try {
+      const res = await fetchStudentProgressFromBackend(studentId);
+      if (res.success && res.data) {
+        setAlphabetList(prevList =>
+          prevList.map(letterItem => {
+            const saved = res.data.find((d: any) => d.letter_id === letterItem.id);
+            if (saved) {
+              return {
+                ...letterItem,
+                progress: saved.progress ?? letterItem.progress,
+                stars: saved.stars ?? letterItem.stars,
+              };
+            }
+            return letterItem;
+          })
+        );
       }
-    };
-
-    loadProgress();
+    } catch (err) {
+      console.error("Backend progress fetch error:", err);
+    }
   }, []);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      if (parsed.role !== 'student') {
+        window.location.href = '/login';
+        return;
+      }
+      setStudentUser(parsed);
+      // Login වුණු ශිෂ්‍යයාගේ ID එකෙන් progress load කිරීම (නැතිනම් kavisa-01)
+      loadProgress(parsed.unique_id || 'kavisa-01');
+    } else {
+      window.location.href = '/login';
+    }
+  }, [loadProgress]);
 
   const filteredAlphabet = alphabetList.filter(item => {
     if (filter === 'vowels') return item.type === 'vowel';
@@ -203,382 +217,447 @@ export default function GloveDashboardPage() {
     setCurrentPage(1);
   };
 
+  if (!studentUser) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Quicksand', sans-serif", color: '#1e3a8a', fontWeight: 'bold' }}>
+        පූරණය වෙමින් පවතී...
+      </div>
+    );
+  }
 
   return (
     <div style={{ 
       minHeight: '100vh', 
+      display: 'flex',
+      flexDirection: 'column',
+      background: 'linear-gradient(135deg, #eff6ff 0%, #f0fdf4 50%, #fefce8 100%)',
       fontFamily: "'Quicksand', 'Nunito', 'Chalkboard SE', 'Comic Sans MS', sans-serif", 
-      padding: '24px 0 60px',
       userSelect: 'none'
     }}>
-      
-      {/* 🌟 KEYFRAMES & MICRO-INTERACTIONS */}
-      <style>{`
-        @keyframes subtleFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-3px); }
-        }
-        .kid-glass-card {
-          position: relative;
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border-radius: 28px;
-          cursor: pointer;
-          transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
-        }
-        .kid-glass-card:active {
-          transform: scale(0.96) translateY(2px) !important;
-        }
-      `}</style>
+      <Header />
 
-      {/* 1. HERO SECTION */}
-      <section style={{ maxWidth: '1400px', width: '92%', margin: '0 auto 24px', padding: '0 12px' }}>
+      <div style={{ flex: 1, padding: '24px 0 60px' }}>
+        {/* 🌟 KEYFRAMES & MICRO-INTERACTIONS */}
+        <style>{`
+          @keyframes subtleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+          }
+          .kid-glass-card {
+            position: relative;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+          }
+          .kid-glass-card:active {
+            transform: scale(0.96) translateY(2px) !important;
+          }
+        `}</style>
+
+        {/* 0. TOP NAVIGATION BAR (Back to Student Dashboard & Student Badge) */}
         <div style={{ 
-          background: 'rgba(255, 255, 255, 0.75)', 
-          backdropFilter: 'blur(24px)',
-          borderRadius: '32px', 
-          padding: '26px 36px', 
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.05), inset 0 2px 4px rgba(255, 255, 255, 0.95)', 
-          border: '2px solid rgba(255, 255, 255, 0.9)',
-          display: 'flex', 
-          justifyContent: 'space-between', 
-          alignItems: 'center',
-          flexWrap: 'wrap', 
-          gap: '20px'
-        }}>
-          <div>
-            <div style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '8px', 
-              background: gloveOnline ? '#ecfdf5' : '#fef2f2', 
-              border: `1.5px solid ${gloveOnline ? '#a7f3d0' : '#fecaca'}`, 
-              padding: '6px 14px', 
-              borderRadius: '24px', 
-              marginBottom: '10px' 
-            }}>
-              <span style={{ 
-                width: '10px', 
-                height: '10px', 
-                background: gloveOnline ? '#10b981' : '#ef4444', 
-                borderRadius: '50%', 
-                display: 'inline-block', 
-                boxShadow: `0 0 8px ${gloveOnline ? '#10b981' : '#ef4444'}` 
-              }}></span>
-              <span style={{ fontSize: '13px', fontWeight: '800', color: gloveOnline ? '#065f46' : '#991b1b' }}>
-                {gloveOnline ? `Smart Glove සක්‍රියයි 🔋 ${batteryLevel}% බැටරිය` : 'Smart Glove විසන්ධි වී ඇත (Offline)'}
-              </span>
-            </div>
-
-            <h1 style={{ fontSize: '32px', margin: '4px 0 8px 0', fontWeight: '900', color: '#0f172a', letterSpacing: '-0.5px' }}>
-              ස්මාර්ට් ග්ලවුස් ඉගෙනුම් මැදිරිය 🧤✨
-            </h1>
-            <p style={{ fontSize: '15px', color: '#475569', margin: 0, fontWeight: '700', maxWidth: '650px' }}>
-              කැමති අකුරක් තෝරන්න! ස්මාර්ට් ග්ලවුස් එකෙන් ඔයාගේ ඇඟිලි නිවැරදි සංඥාවට මෘදුව නවා පෙන්වාවි.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-  {/* ළමයාට අවශ්‍ය එකම බොත්තම පමණක් මෙහි තබන්න */}
-  <button 
-    onClick={() => { setShowFitmentModal(true); setFitmentStep(1); }}
-    style={{ 
-      background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', 
-      color: '#ffffff', 
-      border: '2px solid rgba(255, 255, 255, 0.7)', 
-      padding: '14px 28px', 
-      borderRadius: '22px', 
-      fontWeight: '800', 
-      fontSize: '15px', 
-      cursor: 'pointer', 
-      display: 'flex', 
-      alignItems: 'center', 
-      gap: '10px', 
-      boxShadow: '0 8px 20px rgba(217, 119, 6, 0.3)',
-      transition: 'all 0.2s'
-    }}
-    onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-    onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-  >
-    <span style={{ fontSize: '18px' }}>🧤</span> ග්ලවුස් එක පළඳින්න (Fitment Check)
-  </button>
-</div>
-        </div>
-      </section>
-
-      {/* 2. ALPHABET DASHBOARD */}
-      <main style={{ maxWidth: '1400px', width: '92%', margin: '0 auto', padding: '0 12px' }}>
-        
-        {/* Navigation Bar */}
-        <div style={{ 
-          background: 'rgba(255, 255, 255, 0.72)', 
-          backdropFilter: 'blur(24px)', 
-          padding: '16px 26px', 
-          borderRadius: '28px', 
-          marginBottom: '24px',
-          border: '2px solid rgba(255, 255, 255, 0.9)',
-          boxShadow: '0 12px 30px rgba(0, 0, 0, 0.04), inset 0 2px 4px rgba(255, 255, 255, 0.95)',
+          maxWidth: '1400px', 
+          width: '92%', 
+          margin: '0 auto 16px', 
+          padding: '0 12px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '14px'
+          gap: '12px'
         }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '22px', color: '#0f172a', fontWeight: '900' }}>
-              {filter === 'vowels' && '🌈 ස්වර අකුරු (Vowels)'}
-              {filter === 'consonants' && '🚀 ව්‍යංජන අකුරු (Consonants)'}
-              {filter === 'special' && '✨ සඤ්ඤක / විශේෂ අකුරු'}
-              {filter === 'all' && '📚 සියලුම සංඥා අකුරු'}
-            </h2>
-            <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '800' }}>
-              අකුරු {filteredAlphabet.length} න් {displayedLetters.length} ක් පෙන්වයි
-            </span>
+          <button
+            onClick={() => { window.location.href = '/student-dashboard'; }}
+            style={{
+              background: 'rgba(255, 255, 255, 0.92)',
+              border: '2px solid #bfdbfe',
+              color: '#1e3a8a',
+              padding: '10px 20px',
+              borderRadius: '18px',
+              fontWeight: '800',
+              fontSize: '14px',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: '0 4px 12px rgba(37, 99, 235, 0.08)',
+              transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#eff6ff';
+              e.currentTarget.style.transform = 'translateX(-3px)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.92)';
+              e.currentTarget.style.transform = 'translateX(0)';
+            }}
+          >
+            ⬅ Student Dashboard වෙත ආපසු
+          </button>
+
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.92)',
+            border: '2px solid #dbeafe',
+            padding: '8px 18px',
+            borderRadius: '18px',
+            fontSize: '13px',
+            fontWeight: '800',
+            color: '#1e40af',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)'
+          }}>
+            👦 {studentUser.full_name} • <span style={{ color: '#2563eb' }}>{studentUser.unique_id}</span>
+          </div>
+        </div>
+
+        {/* 1. HERO SECTION */}
+        <section style={{ maxWidth: '1400px', width: '92%', margin: '0 auto 24px', padding: '0 12px' }}>
+          <div style={{ 
+            background: 'rgba(255, 255, 255, 0.78)', 
+            backdropFilter: 'blur(24px)',
+            borderRadius: '32px', 
+            padding: '26px 36px', 
+            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.05), inset 0 2px 4px rgba(255, 255, 255, 0.95)', 
+            border: '2px solid rgba(255, 255, 255, 0.9)',
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center',
+            flexWrap: 'wrap', 
+            gap: '20px'
+          }}>
+            <div>
+              <div style={{ 
+                display: 'inline-flex', 
+                alignItems: 'center', 
+                gap: '8px', 
+                background: gloveOnline ? '#ecfdf5' : '#fef2f2', 
+                border: `1.5px solid ${gloveOnline ? '#a7f3d0' : '#fecaca'}`, 
+                padding: '6px 14px', 
+                borderRadius: '24px', 
+                marginBottom: '10px' 
+              }}>
+                <span style={{ 
+                  width: '10px', 
+                  height: '10px', 
+                  background: gloveOnline ? '#10b981' : '#ef4444', 
+                  borderRadius: '50%', 
+                  display: 'inline-block', 
+                  boxShadow: `0 0 8px ${gloveOnline ? '#10b981' : '#ef4444'}` 
+                }}></span>
+                <span style={{ fontSize: '13px', fontWeight: '800', color: gloveOnline ? '#065f46' : '#991b1b' }}>
+                  {gloveOnline ? `Smart Glove සක්‍රියයි 🔋 ${batteryLevel}% බැටරිය` : 'Smart Glove විසන්ධි වී ඇත (Offline)'}
+                </span>
+              </div>
+
+              <h1 style={{ fontSize: '32px', margin: '4px 0 8px 0', fontWeight: '900', color: '#0f172a', letterSpacing: '-0.5px' }}>
+                ස්මාර්ට් ග්ලවුස් ඉගෙනුම් මැදිරිය 🧤✨
+              </h1>
+              <p style={{ fontSize: '15px', color: '#475569', margin: 0, fontWeight: '700', maxWidth: '650px' }}>
+                කැමති අකුරක් තෝරන්න! ස්මාර්ට් ග්ලවුස් එකෙන් ඔයාගේ ඇඟිලි නිවැරදි සංඥාවට මෘදුව නවා පෙන්වාවි.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button 
+                onClick={() => { setShowFitmentModal(true); setFitmentStep(1); }}
+                style={{ 
+                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)', 
+                  color: '#ffffff', 
+                  border: '2px solid rgba(255, 255, 255, 0.7)', 
+                  padding: '14px 28px', 
+                  borderRadius: '22px', 
+                  fontWeight: '800', 
+                  fontSize: '15px', 
+                  cursor: 'pointer', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '10px', 
+                  boxShadow: '0 8px 20px rgba(217, 119, 6, 0.3)',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
+              >
+                <span style={{ fontSize: '18px' }}>🧤</span> ග්ලවුස් එක පළඳින්න (Fitment Check)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. ALPHABET DASHBOARD */}
+        <main style={{ maxWidth: '1400px', width: '92%', margin: '0 auto', padding: '0 12px' }}>
+          
+          {/* Navigation Bar */}
+          <div style={{ 
+            background: 'rgba(255, 255, 255, 0.75)', 
+            backdropFilter: 'blur(24px)', 
+            padding: '16px 26px', 
+            borderRadius: '28px', 
+            marginBottom: '24px',
+            border: '2px solid rgba(255, 255, 255, 0.9)',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.04), inset 0 2px 4px rgba(255, 255, 255, 0.95)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '14px'
+          }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '22px', color: '#0f172a', fontWeight: '900' }}>
+                {filter === 'vowels' && '🌈 ස්වර අකුරු (Vowels)'}
+                {filter === 'consonants' && '🚀 ව්‍යංජන අකුරු (Consonants)'}
+                {filter === 'special' && '✨ සඤ්ඤක / විශේෂ අකුරු'}
+                {filter === 'all' && '📚 සියලුම සංඥා අකුරු'}
+              </h2>
+              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '800' }}>
+                අකුරු {filteredAlphabet.length} න් {displayedLetters.length} ක් පෙන්වයි
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', gap: '8px', background: '#f8fafc', padding: '6px', borderRadius: '24px', border: '1.5px solid #e2e8f0', flexWrap: 'wrap' }}>
+              {[
+                { id: 'vowels', label: '🌈 ස්වර (16)' },
+                { id: 'consonants', label: '🚀 ව්‍යංජන (35)' },
+                { id: 'special', label: '✨ සඤ්ඤක (9)' },
+                { id: 'all', label: 'සියල්ල (60)' },
+              ].map(tab => {
+                const active = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleFilterChange(tab.id as any)}
+                    style={{
+                      padding: '8px 18px',
+                      borderRadius: '18px',
+                      border: 'none',
+                      background: active ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : 'transparent',
+                      color: active ? '#ffffff' : '#64748b',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      fontWeight: '800',
+                      boxShadow: active ? '0 6px 14px rgba(37, 99, 235, 0.35)' : 'none',
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', background: '#f8fafc', padding: '6px', borderRadius: '24px', border: '1.5px solid #e2e8f0' }}>
-            {[
-              { id: 'vowels', label: '🌈 ස්වර (16)' },
-              { id: 'consonants', label: '🚀 ව්‍යංජන (35)' },
-              { id: 'special', label: '✨ සඤ්ඤක (9)' },
-              { id: 'all', label: 'සියල්ල (60)' },
-            ].map(tab => {
-              const active = filter === tab.id;
+          {/* 💎 3. GLASS EFFECT CRYSTAL CARDS */}
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))', 
+            gap: '22px', 
+            marginBottom: '32px' 
+          }}>
+            {displayedLetters.map((item, index) => {
+              const theme = CARD_THEMES[index % CARD_THEMES.length];
+              const isHovered = hoveredLetterId === item.id;
+              const isSelected = selectedLetter?.id === item.id;
+
               return (
-                <button
-                  key={tab.id}
-                  onClick={() => handleFilterChange(tab.id as any)}
+                <div
+                  key={item.id}
+                  className="kid-glass-card"
+                  onClick={() => setSelectedLetter(item)}
+                  onMouseEnter={() => setHoveredLetterId(item.id)}
+                  onMouseLeave={() => setHoveredLetterId(null)}
                   style={{
-                    padding: '8px 18px',
-                    borderRadius: '18px',
-                    border: 'none',
-                    background: active ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : 'transparent',
-                    color: active ? '#ffffff' : '#64748b',
-                    cursor: 'pointer',
-                    fontSize: '13px',
-                    fontWeight: '800',
-                    boxShadow: active ? '0 6px 14px rgba(37, 99, 235, 0.35)' : 'none',
-                    transition: 'all 0.2s'
+                    background: isHovered 
+                      ? 'rgba(255, 255, 255, 0.88)' 
+                      : 'rgba(255, 255, 255, 0.65)',
+                    border: isSelected
+                      ? '3px solid #2563eb'
+                      : isHovered
+                      ? `2.5px solid ${theme.topAccent}`
+                      : '2px solid rgba(255, 255, 255, 0.7)',
+                    padding: '24px 18px 20px',
+                    boxShadow: isHovered
+                      ? `0 20px 32px -8px ${theme.glowColor}, 0 8px 16px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.8)`
+                      : '0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 2px 4px rgba(255, 255, 255, 0.6)',
+                    transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    minHeight: '235px',
                   }}
                 >
-                  {tab.label}
-                </button>
+                  {/* 🌟 Top Color Accent Indicator Bar */}
+                  <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: '25%',
+                    right: '25%',
+                    height: '4px',
+                    background: theme.topAccent,
+                    borderRadius: '0 0 6px 6px',
+                    boxShadow: `0 2px 8px ${theme.topAccent}`,
+                  }} />
+
+                  {/* 🏷️ Top Badges: Sparkle and Motion Indicator */}
+                  <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ 
+                      fontSize: '14px', 
+                      transform: isHovered ? 'scale(1.2)' : 'scale(1)',
+                      transition: 'transform 0.2s ease'
+                    }}>
+                      {theme.dotIcon}
+                    </span>
+
+                    {item.isDynamic && (
+                      <span style={{ 
+                        fontSize: '11px', 
+                        background: 'rgba(254, 243, 199, 0.85)',
+                        color: '#92400e', 
+                        border: '1.2px solid #fde68a', 
+                        padding: '3px 10px', 
+                        borderRadius: '12px', 
+                        fontWeight: '800',
+                        boxShadow: '0 2px 4px rgba(217, 119, 6, 0.12)'
+                      }}>
+                        👋 චලනය
+                      </span>
+                    )}
+                  </div>
+
+                  {/* 🔤 ULTRA-SHARP BOLD SINHALA LETTER */}
+                  <div style={{
+                    fontSize: '65px', 
+                    fontWeight: '900',
+                    color: theme.letterColor,
+                    margin: '12px 0 16px 0', 
+                    lineHeight: '1.1',
+                    textShadow: '0 2px 4px rgba(0, 0, 0, 0.05)',
+                    transform: isHovered ? 'scale(1.08)' : 'scale(1)',
+                    transition: 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  }}>
+                    {item.letter}
+                  </div>
+
+                  {/* ⭐ 3D SOLID GOLD STARS */}
+                  <div style={{ 
+                    display: 'flex', 
+                    gap: '4px', 
+                    margin: '8px 0 6px 0', 
+                    fontSize: '17px',
+                  }}>
+                    {[1, 2, 3].map(starIndex => (
+                      <span 
+                        key={starIndex}
+                        style={{ 
+                          filter: starIndex <= item.stars 
+                            ? 'drop-shadow(0 2px 4px rgba(245, 158, 11, 0.5))' 
+                            : 'grayscale(100%) opacity(25%)',
+                          transform: (isHovered && starIndex <= item.stars) ? 'scale(1.18)' : 'scale(1)',
+                          transition: 'transform 0.2s ease'
+                        }}
+                      >
+                        ⭐
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* 🧪 CLEAN PROGRESS BAR */}
+                  <div style={{ width: '100%' }}>
+                    <div style={{ 
+                      background: 'rgba(241, 245, 249, 0.6)',
+                      height: '10px', 
+                      borderRadius: '12px', 
+                      padding: '2px',
+                      border: '1.5px solid rgba(226, 232, 240, 0.8)',
+                      overflow: 'hidden'
+                    }}>
+                      <div style={{ 
+                        width: `${item.progress}%`, 
+                        height: '100%', 
+                        background: theme.barGrad,
+                        borderRadius: '10px',
+                        boxShadow: item.progress > 0 ? `0 0 8px ${theme.glowColor}` : 'none',
+                        transition: 'width 0.4s ease'
+                      }} />
+                    </div>
+                    
+                    <span style={{ 
+                      fontSize: '12px', 
+                      color: '#334155', 
+                      marginTop: '5px', 
+                      display: 'block', 
+                      fontWeight: '900',
+                      textAlign: 'center'
+                    }}>
+                      {item.progress}% පුහුණුයි
+                    </span>
+                  </div>
+                </div>
               );
             })}
           </div>
-        </div>
 
-        {/* 💎 3. GLASS EFFECT CRYSTAL CARDS */}
-        <div style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))', 
-          gap: '22px', 
-          marginBottom: '32px' 
-        }}>
-          {displayedLetters.map((item, index) => {
-            const theme = CARD_THEMES[index % CARD_THEMES.length];
-            const isHovered = hoveredLetterId === item.id;
-            const isSelected = selectedLetter?.id === item.id;
-
-            return (
-              <div
-                key={item.id}
-                className="kid-glass-card"
-                onClick={() => setSelectedLetter(item)}
-                onMouseEnter={() => setHoveredLetterId(item.id)}
-                onMouseLeave={() => setHoveredLetterId(null)}
-                style={{
-                  // 🔴 මෙතන තමයි Transparency එක වැඩි කරලා තියෙන්නේ (0.60)
-                  background: isHovered 
-                    ? 'rgba(255, 255, 255, 0.85)' 
-                    : 'rgba(255, 255, 255, 0.60)',
-                  border: isSelected
-                    ? '3px solid #2563eb'
-                    : isHovered
-                    ? `2.5px solid ${theme.topAccent}`
-                    : '2px solid rgba(255, 255, 255, 0.6)', // Border එකත් ටිකක් transparent කළා
-                  padding: '24px 18px 20px',
-                  boxShadow: isHovered
-                    ? `0 20px 32px -8px ${theme.glowColor}, 0 8px 16px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.8)`
-                    : '0 10px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02), inset 0 2px 4px rgba(255, 255, 255, 0.6)',
-                  transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  minHeight: '235px',
+          {/* 4. PAGE SWITCHER */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', margin: '20px 0' }}>
+              <button 
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                style={{ 
+                  padding: '11px 22px', 
+                  borderRadius: '20px', 
+                  border: '2px solid rgba(255, 255, 255, 0.95)', 
+                  background: currentPage === 1 ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.85)', 
+                  backdropFilter: 'blur(16px)',
+                  color: currentPage === 1 ? '#94a3b8' : '#1e3a8a', 
+                  fontWeight: '800', 
+                  fontSize: '14px',
+                  cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.04)',
+                  transition: 'all 0.2s'
                 }}
               >
-                {/* 🌟 Top Color Accent Indicator Bar */}
-                <div style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: '25%',
-                  right: '25%',
-                  height: '4px',
-                  background: theme.topAccent,
-                  borderRadius: '0 0 6px 6px',
-                  boxShadow: `0 2px 8px ${theme.topAccent}`,
-                }} />
+                ◀ පෙර අකුරු
+              </button>
 
-                {/* 🏷️ Top Badges: Sparkle and Motion Indicator */}
-                <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ 
-                    fontSize: '14px', 
-                    filter: isHovered ? 'scale(1.2)' : 'scale(1)',
-                    transition: 'transform 0.2s ease'
-                  }}>
-                    {theme.dotIcon}
-                  </span>
-
-                  {item.isDynamic && (
-                    <span style={{ 
-                      fontSize: '11px', 
-                      background: 'rgba(254, 243, 199, 0.85)', // මේකත් ටිකක් transparent කළා
-                      color: '#92400e', 
-                      border: '1.2px solid #fde68a', 
-                      padding: '3px 10px', 
-                      borderRadius: '12px', 
-                      fontWeight: '800',
-                      boxShadow: '0 2px 4px rgba(217, 119, 6, 0.12)'
-                    }}>
-                      👋 චලනය
-                    </span>
-                  )}
-                </div>
-
-                {/* 🔤 ULTRA-SHARP BOLD SINHALA LETTER (ඉංග්‍රීසි අකුර ඉවත් කර සිංහල අකුර ලොකු කර ඇත) */}
-                <div style={{
-                  fontSize: '65px', 
-                  fontWeight: '900',
-                  color: theme.letterColor,
-                  margin: '12px 0 16px 0', 
-                  lineHeight: '1.1',
-                  textShadow: '0 2px 4px rgba(0, 0, 0, 0.05)',
-                  transform: isHovered ? 'scale(1.08)' : 'scale(1)',
-                  transition: 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                }}>
-                  {item.letter}
-                </div>
-
-                {/* ⭐ 3D SOLID GOLD STARS */}
-                <div style={{ 
-                  display: 'flex', 
-                  gap: '4px', 
-                  margin: '8px 0 6px 0', 
-                  fontSize: '17px',
-                }}>
-                  {[1, 2, 3].map(starIndex => (
-                    <span 
-                      key={starIndex}
-                      style={{ 
-                        filter: starIndex <= item.stars 
-                          ? 'drop-shadow(0 2px 4px rgba(245, 158, 11, 0.5))' 
-                          : 'grayscale(100%) opacity(25%)',
-                        transform: (isHovered && starIndex <= item.stars) ? 'scale(1.18)' : 'scale(1)',
-                        transition: 'transform 0.2s ease'
-                      }}
-                    >
-                      ⭐
-                    </span>
-                  ))}
-                </div>
-
-                {/* 🧪 CLEAN PROGRESS BAR */}
-                <div style={{ width: '100%' }}>
-                  <div style={{ 
-                    background: 'rgba(241, 245, 249, 0.6)', // Progress bar Background එකත් transparent කළා
-                    height: '10px', 
-                    borderRadius: '12px', 
-                    padding: '2px',
-                    border: '1.5px solid rgba(226, 232, 240, 0.8)',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{ 
-                      width: `${item.progress}%`, 
-                      height: '100%', 
-                      background: theme.barGrad,
-                      borderRadius: '10px',
-                      boxShadow: item.progress > 0 ? `0 0 8px ${theme.glowColor}` : 'none',
-                      transition: 'width 0.4s ease'
-                    }} />
-                  </div>
-                  
-                  <span style={{ 
-                    fontSize: '12px', 
-                    color: '#334155', 
-                    marginTop: '5px', 
-                    display: 'block', 
-                    fontWeight: '900',
-                    textAlign: 'center'
-                  }}>
-                    {item.progress}% පුහුණුයි
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 4. PAGE SWITCHER */}
-        {totalPages > 1 && (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', margin: '20px 0' }}>
-            <button 
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              style={{ 
-                padding: '11px 22px', 
-                borderRadius: '20px', 
-                border: '2px solid rgba(255, 255, 255, 0.95)', 
-                background: currentPage === 1 ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.85)', 
+              <span style={{ 
+                background: 'rgba(255, 255, 255, 0.85)', 
                 backdropFilter: 'blur(16px)',
-                color: currentPage === 1 ? '#94a3b8' : '#1e3a8a', 
-                fontWeight: '800', 
+                border: '2px solid rgba(255, 255, 255, 0.95)',
+                padding: '9px 22px', 
+                borderRadius: '18px', 
+                fontWeight: '900', 
+                color: '#0f172a',
                 fontSize: '14px',
-                cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-                boxShadow: '0 6px 18px rgba(0,0,0,0.04)',
-                transition: 'all 0.2s'
-              }}
-            >
-              ◀ පෙර අකුරු
-            </button>
+                boxShadow: '0 6px 18px rgba(0,0,0,0.04)'
+              }}>
+                පිටුව {currentPage} / {totalPages}
+              </span>
 
-            <span style={{ 
-              background: 'rgba(255, 255, 255, 0.85)', 
-              backdropFilter: 'blur(16px)',
-              border: '2px solid rgba(255, 255, 255, 0.95)',
-              padding: '9px 22px', 
-              borderRadius: '18px', 
-              fontWeight: '900', 
-              color: '#0f172a',
-              fontSize: '14px',
-              boxShadow: '0 6px 18px rgba(0,0,0,0.04)'
-            }}>
-              පිටුව {currentPage} / {totalPages}
-            </span>
-
-            <button 
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              style={{ 
-                padding: '11px 22px', 
-                borderRadius: '20px', 
-                border: '2px solid rgba(255, 255, 255, 0.95)', 
-                background: currentPage === totalPages ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.85)', 
-                backdropFilter: 'blur(16px)',
-                color: currentPage === totalPages ? '#94a3b8' : '#1e3a8a', 
-                fontWeight: '800', 
-                fontSize: '14px',
-                cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-                boxShadow: '0 6px 18px rgba(0,0,0,0.04)',
-                transition: 'all 0.2s'
-              }}
-            >
-              ඊළඟ අකුරු ▶
-            </button>
-          </div>
-        )}
-      </main>
+              <button 
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                style={{ 
+                  padding: '11px 22px', 
+                  borderRadius: '20px', 
+                  border: '2px solid rgba(255, 255, 255, 0.95)', 
+                  background: currentPage === totalPages ? 'rgba(226, 232, 240, 0.7)' : 'rgba(255, 255, 255, 0.85)', 
+                  backdropFilter: 'blur(16px)',
+                  color: currentPage === totalPages ? '#94a3b8' : '#1e3a8a', 
+                  fontWeight: '800', 
+                  fontSize: '14px',
+                  cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
+                  boxShadow: '0 6px 18px rgba(0,0,0,0.04)',
+                  transition: 'all 0.2s'
+                }}
+              >
+                ඊළඟ අකුරු ▶
+              </button>
+            </div>
+          )}
+        </main>
+      </div>
 
       {/* ========================================================================= */}
       {/* 🟢 5. REAL BLUETOOTH & 2-POINT CALIBRATION MODAL (With Close ✕ Button)     */}
@@ -744,9 +823,14 @@ export default function GloveDashboardPage() {
       {selectedLetter && (
         <GlovePracticeSession 
           letter={selectedLetter} 
-          onClose={() => setSelectedLetter(null)} 
+          onClose={() => {
+            setSelectedLetter(null);
+            loadProgress(studentUser?.unique_id || 'kavisa-01');
+          }} 
         />
       )}
+
+      <Footer />
     </div>
   );
 }
